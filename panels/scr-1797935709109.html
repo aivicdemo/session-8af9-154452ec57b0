@@ -1,0 +1,1021 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>保護者窓口</title>
+  <style>
+:root {
+  --primary: #c17a4a;
+  --primary-hover: #a86839;
+  --bg-main: #faf6f1;
+  --bg-card: #f3ede4;
+  --bg-sidebar: #ede6dd;
+  --border: #d4c9bd;
+  --text: #3d3530;
+  --text-muted: #8b7f77;
+  --top-bar-bg: #8b6f47;
+  --top-bar-border: #6d5635;
+  --top-bar-text: #fef9f3;
+
+  --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+
+  --radius-card: 12px;
+  --radius-control: 6px;
+  --shadow-card: 0 2px 8px rgba(61, 53, 48, 0.08), 0 1px 3px rgba(61, 53, 48, 0.04);
+
+  --border-width: 1px;
+  --control-height: 40px;
+  --space-unit: 8px;
+
+  --motion-duration: 200ms;
+
+  --surface-texture: 
+    repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 2px,
+      rgba(139, 127, 119, 0.02) 2px,
+      rgba(139, 127, 119, 0.02) 4px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 3px,
+      rgba(193, 122, 74, 0.01) 3px,
+      rgba(193, 122, 74, 0.01) 6px
+    );
+  --surface-texture-size: 100% 100%;
+  --surface-texture-position: 0 0;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  font-family: var(--font-family);
+  color: var(--text);
+  background: var(--bg-main);
+  background-image: var(--surface-texture);
+  background-size: var(--surface-texture-size);
+  background-position: var(--surface-texture-position);
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+}
+
+.shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.top-bar {
+  background: var(--top-bar-bg);
+  border-bottom: var(--border-width) solid var(--top-bar-border);
+  padding: 0 24px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-card);
+}
+
+.top-bar-left {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.app-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--top-bar-text);
+  letter-spacing: 0.3px;
+}
+
+.nav-top {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.nav-top-btn {
+  background: transparent;
+  border: var(--border-width) solid rgba(254, 249, 243, 0.3);
+  color: var(--top-bar-text);
+  padding: 8px 16px;
+  border-radius: var(--radius-control);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--motion-duration) ease;
+  white-space: nowrap;
+}
+
+.nav-top-btn:hover {
+  background: rgba(254, 249, 243, 0.1);
+  border-color: rgba(254, 249, 243, 0.5);
+}
+
+.nav-top-btn.aivic-active {
+  background: rgba(254, 249, 243, 0.25);
+  border-color: var(--top-bar-text);
+}
+
+.top-bar-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.user-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.user-name {
+  color: var(--top-bar-text);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.logout-link {
+  color: var(--top-bar-text);
+  font-size: 12px;
+  text-decoration: none;
+  opacity: 0.8;
+  transition: opacity var(--motion-duration) ease;
+}
+
+.logout-link:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
+
+.main-container {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+.content-area {
+  flex: 1;
+  overflow-y: auto;
+  background: var(--bg-main);
+  background-image: var(--surface-texture);
+  background-size: var(--surface-texture-size);
+  background-position: var(--surface-texture-position);
+}
+
+[data-aivic-panel] {
+  width: 100%;
+  min-height: 100%;
+}
+
+.footer {
+  background: var(--bg-card);
+  border-top: var(--border-width) solid var(--border);
+  padding: 16px 24px;
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: center;
+  flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+  .top-bar {
+    padding: 0 16px;
+  }
+
+  .top-bar-left {
+    gap: 12px;
+  }
+
+  .app-title {
+    font-size: 16px;
+  }
+
+  .nav-top-btn {
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+
+  .top-bar-right {
+    gap: 12px;
+  }
+
+  .user-name {
+    display: none;
+  }
+
+  .logout-link {
+    font-size: 11px;
+  }
+}
+  </style>
+  
+<script>
+window.AIVIC_API_URL = "https://772uyvnqfxpzjoed4k3cnncqgu0zkwuc.lambda-url.us-east-1.on.aws/";
+window.AIVIC_APP_ID = "session-8af9f23f-3701-43f4-964d-71294d2307f4";
+window.AIVIC_APPLICATION_NAME = "保護者窓口";
+window.AIVIC_SYSTEM_NAME = "保護者連絡・欠席振替管理システム";
+window.AIVIC_TABLES = [{"tableName":"欠席振替受付","purpose":"保護者からの欠席・振替の希望を受け付け、振替候補枠の照合と振替授業の組み合わせ決定・保護者への伝達までを管理する","columns":[{"name":"欠席振替受付ID","type":"uuid","required":true,"description":"欠席振替受付の一意識別子"},{"name":"生徒ID","type":"uuid","required":true,"description":"欠席する生徒を指す 参照先: 生徒"},{"name":"保護者ID","type":"uuid","required":true,"description":"連絡元の保護者を指す 参照先: 保護者"},{"name":"受付チャネルID","type":"uuid","required":true,"description":"受付元のLINE・電話・メモ等の種別を指す 参照先: 受付チャネル"},{"name":"受付者ID","type":"uuid","required":true,"description":"受付を登録したログインユーザーを指す 参照先: ログインユーザー"},{"name":"欠席希望日","type":"timestamp","required":true,"description":"欠席の対象となる授業日時"},{"name":"振替希望日","type":"timestamp","required":false,"description":"保護者が希望する振替先の日付"},{"name":"受付状態","type":"varchar(100)","required":true,"description":"受付済み・一覧に記録済み・振替枠確認中・振替決定・保護者通知済み・完了のいずれかを保持する"},{"name":"振替先授業枠ID","type":"uuid","required":false,"description":"決定した振替授業枠を指す 参照先: 振替授業枠"},{"name":"振替候補有無","type":"boolean","required":false,"description":"希望日と同じ日に残り枠が1件以上あったかを示す"},{"name":"保護者通知日時","type":"timestamp","required":false,"description":"振替候補を保護者へ伝達した日時"},{"name":"受付内容","type":"text","required":false,"description":"保護者から受け取った欠席・振替の内容の原文"},{"name":"作成日時","type":"timestamp","required":true,"description":"レコードの作成日時"},{"name":"更新日時","type":"timestamp","required":true,"description":"レコードの最終更新日時"}]},{"tableName":"振替枠照合結果","purpose":"欠席・振替の受付ごとに振替可能な授業枠との照合結果（候補の有無・振替先の決定状況）を記録する","columns":[{"name":"振替枠照合結果ID","type":"uuid","required":true,"description":"主キー"},{"name":"欠席振替受付ID","type":"uuid","required":true,"description":"照合対象の受付を指す 参照先: 欠席振替受付"},{"name":"授業枠ID","type":"uuid","required":false,"description":"決定した振替先の授業枠 参照先: 授業枠"},{"name":"希望日","type":"timestamp","required":true,"description":"照合時に用いた受付の希望日"},{"name":"候補枠数","type":"integer","required":true,"description":"希望日と同じ日で残り枠がある授業枠の件数"},{"name":"振替先判定","type":"varchar(100)","required":true,"description":"振替先決定可または振替先未決のいずれか"},{"name":"照合状態","type":"varchar(100)","required":true,"description":"振替枠確認中または振替決定・保護者通知済みなどの状態名"},{"name":"保護者通知日時","type":"timestamp","required":false,"description":"振替候補を保護者へ伝達した日時"},{"name":"照合実行者","type":"varchar(100)","required":false,"description":"照合を行った担当者の役職名"},{"name":"照合実施日時","type":"timestamp","required":true,"description":"照合を実施した日時"},{"name":"作成日時","type":"timestamp","required":true,"description":"レコード作成日時"},{"name":"更新日時","type":"timestamp","required":true,"description":"レコード更新日時"},{"name":"作成者","type":"varchar(100)","required":false,"description":"レコードを作成したログインユーザー 参照先: ログインユーザー"}]},{"tableName":"振替決定","purpose":"欠席・振替の受付内容に対して、振替授業の組み合わせ（振替先の授業枠）を決定し、保護者への振替候補の伝達状況を管理する","columns":[{"name":"振替決定ID","type":"uuid","required":true,"description":"振替決定を一意に識別するID"},{"name":"欠席振替受付ID","type":"uuid","required":true,"description":"対象となる欠席・振替の受付内容を指すID 参照先: 欠席振替受付"},{"name":"振替先授業枠ID","type":"uuid","required":false,"description":"決定した振替先の授業枠を指すID 参照先: 授業枠（振替先が未決のときは空欄）"},{"name":"振替枠照合結果ID","type":"uuid","required":false,"description":"振替枠との照合結果を指すID 参照先: 振替枠照合結果"},{"name":"生徒ID","type":"uuid","required":true,"description":"振替対象の生徒を指すID 参照先: 生徒"},{"name":"保護者ID","type":"uuid","required":true,"description":"振替の連絡先となる保護者を指すID 参照先: 保護者"},{"name":"振替決定状態","type":"varchar(100)","required":true,"description":"振替枠確認中・振替決定・保護者通知済みなどの進行状態を表す 状態の名前は受付済み/一覧に記録済み/振替枠確認中/振替決定・保護者通知済み/完了のいずれかを使う"},{"name":"振替先決定可否","type":"boolean","required":true,"description":"希望日と同じ日に残り枠が1件以上あればtrue、無ければfalseとして判定した結果"},{"name":"振替決定日時","type":"timestamp","required":false,"description":"振替授業の組み合わせが決まった日時"},{"name":"保護者通知日時","type":"timestamp","required":false,"description":"決定した振替候補を保護者へ伝えた日時"},{"name":"決定者ID","type":"uuid","required":false,"description":"振替授業の組み合わせを決めた担当者を指すID 参照先: ログインユーザー"},{"name":"備考","type":"text","required":false,"description":"振替決定に関する補足や伝達時の注意事項"},{"name":"作成日時","type":"timestamp","required":true,"description":"レコードを作成した日時"}]},{"tableName":"フォロー連絡","purpose":"体験授業後の保護者へのフォロー連絡（お礼・子供の様子・次の案内）の下書き、送信状況、未連絡の管理を行う","columns":[{"name":"フォロー連絡ID","type":"uuid","required":true,"description":"フォロー連絡を一意に識別するID"},{"name":"体験授業ID","type":"uuid","required":true,"description":"対象の体験授業を識別するID 参照先: 体験授業"},{"name":"子供の様子記録ID","type":"uuid","required":false,"description":"連絡文面の元になった子供の様子記録のID 参照先: 子供の様子記録"},{"name":"保護者ID","type":"uuid","required":true,"description":"連絡先の保護者を識別するID 参照先: 保護者"},{"name":"生徒ID","type":"uuid","required":true,"description":"体験授業を受けた生徒を識別するID 参照先: 生徒"},{"name":"文面下書き","type":"text","required":false,"description":"子供の様子・お礼・次の案内を整えた保護者向け文面の下書き"},{"name":"状態","type":"varchar(100)","required":true,"description":"受付済み・一覧に記録済み・体験フォロー連絡済みなどの連絡の進行状態"},{"name":"送信済みフラグ","type":"boolean","required":true,"description":"お礼と次の案内を保護者へ送信済みかどうか"},{"name":"送信日時","type":"timestamp","required":false,"description":"保護者へフォロー連絡を送信した日時"},{"name":"送信確認者","type":"varchar(100)","required":false,"description":"下書きを確認して送信を承認した担当者の名前（塾長またはアルバイト講師）"},{"name":"作成日時","type":"timestamp","required":true,"description":"レコードの作成日時"},{"name":"更新日時","type":"timestamp","required":true,"description":"レコードの最終更新日時"},{"name":"作成者","type":"varchar(100)","required":true,"description":"レコードを作成したユーザーの名前"}]},{"tableName":"月謝入金状況","purpose":"生徒ごとの月謝の入金有無を月末・月初に照合し、入金済みか未入金かを判定して未入金家庭を把握するための記録","columns":[{"name":"月謝入金状況ID","type":"uuid","required":true,"description":"月謝入金状況を一意に識別するID"},{"name":"生徒ID","type":"uuid","required":true,"description":"入金有無を照合する生徒を指すID 参照先: 生徒"},{"name":"対象年月","type":"varchar(100)","required":true,"description":"照合対象となる月（例 2025-04）"},{"name":"入金記録有無","type":"boolean","required":true,"description":"当月の入金記録が確認できたかどうか"},{"name":"入金状況","type":"varchar(100)","required":true,"description":"判定結果として 月謝入金確認済み または 未入金把握 のいずれかを入れる"},{"name":"入金確認日時","type":"timestamp","required":false,"description":"入金記録を確認して判定した日時"},{"name":"照合開始日","type":"timestamp","required":false,"description":"月末または月初の照合を開始した日時"},{"name":"作成日時","type":"timestamp","required":true,"description":"レコードを作成した日時"},{"name":"更新日時","type":"timestamp","required":true,"description":"レコードを最後に更新した日時"},{"name":"作成者","type":"varchar(100)","required":true,"description":"レコードを作成したログインユーザー 参照先: ログインユーザー"}]},{"tableName":"操作履歴","purpose":"システム内で行われたユーザーの操作を記録し、誰がいつどの対象に何をしたかを追跡する","columns":[{"name":"操作履歴ID","type":"uuid","required":true,"description":"操作履歴を一意に識別するID"},{"name":"ログインユーザーID","type":"uuid","required":true,"description":"操作を行ったユーザーのID 参照先: ログインユーザー"},{"name":"操作日時","type":"timestamp","required":true,"description":"操作が行われた日時"},{"name":"操作種別","type":"varchar(100)","required":true,"description":"登録・更新・削除・送信・確認など操作の種類"},{"name":"対象テーブル名","type":"varchar(100)","required":true,"description":"操作の対象となったテーブルの名前"},{"name":"対象ID","type":"uuid","required":false,"description":"操作の対象となったレコードのID"},{"name":"操作内容","type":"text","required":false,"description":"操作の詳細内容や変更前後の値などの説明"},{"name":"IPアドレス","type":"varchar(100)","required":false,"description":"操作を行った端末のIPアドレス"},{"name":"作成日時","type":"timestamp","required":true,"description":"この操作履歴レコードが作成された日時"},{"name":"作成者","type":"varchar(100)","required":true,"description":"この操作履歴レコードを作成した者の名前または識別子"}]},{"tableName":"振替授業枠","purpose":"欠席・振替の受付内容と照合するための、振替に使える授業枠を管理する。希望日と同じ日の残り枠の有無で振替先決定可否を判定する。","columns":[{"name":"振替授業枠ID","type":"uuid","required":true,"description":"振替授業枠を一意に識別するID"},{"name":"授業枠ID","type":"uuid","required":true,"description":"対象の授業枠を指すID 参照先: 授業枠"},{"name":"授業日","type":"timestamp","required":true,"description":"振替先となる授業の日付と時刻"},{"name":"定員","type":"integer","required":true,"description":"この振替授業枠の定員数"},{"name":"残り枠数","type":"integer","required":true,"description":"現時点で振替に割り当て可能な残り席数 0なら振替先未決と判定する"},{"name":"状態","type":"varchar(100)","required":true,"description":"振替枠の状態 受付済み 一覧に記録済み 振替枠確認中 振替決定・保護者通知済み 完了 のいずれかを使う"},{"name":"作成日時","type":"timestamp","required":true,"description":"レコードを作成した日時"},{"name":"更新日時","type":"timestamp","required":true,"description":"レコードを最後に更新した日時"},{"name":"作成者","type":"uuid","required":true,"description":"レコードを作成したログインユーザーのID 参照先: ログインユーザー"}]},{"tableName":"授業枠（振替先が未決のときは空欄","purpose":"振替可能な授業枠を管理し、欠席・振替の受付内容と照合して振替先の候補を決めるための枠情報を保持する","columns":[{"name":"授業枠ID","type":"uuid","required":true,"description":"授業枠を一意に識別するID"},{"name":"授業日","type":"timestamp","required":true,"description":"授業が行われる日付と開始時刻"},{"name":"授業名","type":"varchar(100)","required":true,"description":"授業の名称（例 小学生算数クラス）"},{"name":"担当講師名","type":"varchar(100)","required":false,"description":"授業を担当するアルバイト講師の名前 参照先: ログインユーザー"},{"name":"定員","type":"integer","required":true,"description":"授業枠の定員人数"},{"name":"残席数","type":"integer","required":true,"description":"振替受付により残っている空き席数"},{"name":"振替可能フラグ","type":"boolean","required":true,"description":"この授業枠を振替先として使えるかどうか"},{"name":"振替先状態","type":"varchar(100)","required":true,"description":"振替先が決まっているかを表す状態 受付済み一覧に記録済み振替枠確認中振替決定・保護者通知済みのいずれか"},{"name":"作成日時","type":"timestamp","required":true,"description":"レコードを作成した日時"},{"name":"更新日時","type":"timestamp","required":true,"description":"レコードを最後に更新した日時"},{"name":"作成者","type":"varchar(100)","required":true,"description":"レコードを作成したユーザー名 参照先: ログインユーザー"}]}];
+window.AIVIC_PRESET_SEED = {"欠席振替受付":[{"欠席振替受付ID":"rec-001","生徒ID":"rec-002","保護者ID":"rec-003","受付チャネルID":"rec-004","受付者ID":"rec-005","欠席希望日":"2025-01-16T16:00:00Z","振替希望日":"2025-01-18T10:00:00Z","受付状態":"振替決定","振替先授業枠ID":"rec-006","振替候補有無":true,"保護者通知日時":"2025-01-15T14:30:00Z","受付内容":"風邪で木曜日の授業を欠席したいため、同週土曜日の午前枠での振替をお願いします","作成日時":"2025-01-15T09:45:00Z","更新日時":"2025-01-15T14:30:00Z"},{"欠席振替受付ID":"rec-001","生徒ID":"rec-002","保護者ID":"rec-003","受付チャネルID":"rec-004","受付者ID":"rec-005","欠席希望日":"2025-05-10T10:00:00Z","振替希望日":"2025-05-17","受付状態":"振替枠確認中","振替先授業枠ID":null,"振替候補有無":true,"保護者通知日時":null,"受付内容":"5月10日の授業を欠席します。運動会の係活動があるため。5月17日（土）での振替を希望します。","作成日時":"2025-04-28T14:30:00Z","更新日時":"2025-04-28T14:30:00Z"},{"欠席振替受付ID":"rec-001","生徒ID":"rec-002","保護者ID":"rec-003","受付チャネルID":"rec-004","受付者ID":"rec-005","欠席希望日":"2025-01-15T16:00:00","振替希望日":"2025-01-15T16:00:00","受付状態":"保護者通知済み","振替先授業枠ID":null,"振替候補有無":false,"保護者通知日時":"2025-01-14T10:30:00","受付内容":"1月15日16時の授業を欠席したい。できれば同じ日の別時間で振替希望。","作成日時":"2025-01-14T09:15:00","更新日時":"2025-01-14T10:30:00"},{"欠席振替受付ID":"rec-001","生徒ID":"rec-002","保護者ID":"rec-003","受付チャネルID":"rec-004","受付者ID":"rec-005","欠席希望日":"2025-01-15T16:00:00Z","振替希望日":"2025-01-22T16:00:00Z","受付状態":"完了","振替先授業枠ID":"rec-006","振替候補有無":true,"保護者通知日時":"2025-01-10T14:30:00Z","受付内容":"1月15日の授業を欠席したいため、翌週の同時間帯での振替を希望します。","作成日時":"2025-01-09T10:15:00Z","更新日時":"2025-01-10T14:30:00Z"},{"欠席振替受付ID":"rec-001","生徒ID":"rec-002","保護者ID":"rec-003","受付チャネルID":"rec-004","受付者ID":"rec-005","欠席希望日":"2025-01-15T16:00:00","振替希望日":"2025-01-22T16:00:00","受付状態":"振替枠確認中","振替先授業枠ID":null,"振替候補有無":false,"保護者通知日時":null,"受付内容":"1月22日水曜16時での振替希望でしたが、その日程は満枠のため別日程への変更をご提案予定","作成日時":"2025-01-10T14:30:00","更新日時":"2025-01-12T09:15:00"},{"欠席振替受付ID":"rec-001","生徒ID":"rec-002","保護者ID":"rec-003","受付チャネルID":"rec-004","受付者ID":"rec-005","欠席希望日":"2025-01-15T16:00:00","振替希望日":"2025-01-22T16:00:00","受付状態":"振替枠確認中","振替先授業枠ID":null,"振替候補有無":true,"保護者通知日時":null,"受付内容":"1月15日(水)の英語クラスを欠席予定。1月22日(水)同時間での振替を希望。","作成日時":"2025-01-10T14:30:00","更新日時":"2025-01-10T14:30:00"},{"欠席振替受付ID":"rec-001","生徒ID":"rec-002","保護者ID":"rec-003","受付チャネルID":"rec-004","受付者ID":"rec-005","欠席希望日":"2025-01-15T16:00:00+09:00","振替希望日":"2025-01-22T16:00:00+09:00","受付状態":"振替決定","振替先授業枠ID":"rec-006","振替候補有無":true,"保護者通知日時":"2025-01-10T14:30:00+09:00","受付内容":"1月15日の授業を欠席し、翌週22日の同時間での振替を希望します。","作成日時":"2025-01-08T09:15:00+09:00","更新日時":"2025-01-10T14:35:00+09:00"},{"欠席振替受付ID":"rec-001","生徒ID":"rec-002","保護者ID":"rec-003","受付チャネルID":"rec-004","受付者ID":"rec-005","欠席希望日":"2024-11-15T16:00:00Z","振替希望日":"2024-11-22T16:00:00Z","受付状態":"完了","振替先授業枠ID":"rec-006","振替候補有無":true,"保護者通知日時":"2024-11-16T10:30:00Z","受付内容":"11月15日の授業を欠席します。同じ金曜日の22日に振替をお願いします。","作成日時":"2024-11-15T14:45:00Z","更新日時":"2025-01-10T09:15:00Z"},{"欠席振替受付ID":"rec-001","生徒ID":"rec-002","保護者ID":"rec-003","受付チャネルID":"rec-004","受付者ID":"rec-005","欠席希望日":"2025-01-15T16:00:00","振替希望日":"2025-01-22T16:00:00","受付状態":"振替枠確認中","振替先授業枠ID":null,"振替候補有無":false,"保護者通知日時":null,"受付内容":"1月15日の授業を欠席したいが、当初希望の1月18日から1月22日に変更となった。同日同時間帯の空き枠を確認中。","作成日時":"2025-01-10T14:30:00","更新日時":"2025-01-12T09:15:00"},{"欠席振替受付ID":"rec-001","生徒ID":"rec-002","保護者ID":"rec-003","受付チャネルID":"rec-004","受付者ID":"rec-005","欠席希望日":"2025-01-15T16:00:00+09:00","振替希望日":"2025-01-22T16:00:00+09:00","受付状態":"振替決定","振替先授業枠ID":"rec-006","振替候補有無":true,"保護者通知日時":"2025-01-10T10:30:00+09:00","受付内容":"1月15日の授業を欠席します。22日の同時間帯での振替を希望します。","作成日時":"2025-01-09T14:20:00+09:00","更新日時":"2025-01-10T10:30:00+09:00"}],"振替枠照合結果":[{"振替枠照合結果ID":"rec-001","欠席振替受付ID":"rec-002","授業枠ID":"rec-003","希望日":"2024-01-15","候補枠数":3,"振替先判定":"振替先決定可","照合状態":"振替枠確認中","保護者通知日時":"2024-01-10T14:30:00","照合実行者":"主任","照合実施日時":"2024-01-10T13:45:00","作成日時":"2024-01-10T13:45:00","更新日時":"2024-01-10T14:30:00","作成者":"山田花子"},{"振替枠照合結果ID":"rec-001","欠席振替受付ID":"rec-002","授業枠ID":null,"希望日":"2025-01-15T10:00:00","候補枠数":0,"振替先判定":"振替先未決","照合状態":"振替枠確認中","保護者通知日時":null,"照合実行者":"教務主任","照合実施日時":"2025-01-10T14:30:00","作成日時":"2025-01-10T14:30:00","更新日時":"2025-01-10T14:30:00","作成者":"山田花子"},{"振替枠照合結果ID":"rec-001","欠席振替受付ID":"rec-002","授業枠ID":"rec-003","希望日":"2024-11-15T10:00:00Z","候補枠数":3,"振替先判定":"振替先決定可","照合状態":"振替決定・保護者通知済み","保護者通知日時":"2024-11-15T14:30:00Z","照合実行者":"教務主任","照合実施日時":"2024-11-15T13:45:00Z","作成日時":"2024-11-15T13:45:00Z","更新日時":"2024-11-15T14:30:00Z","作成者":"山田花子"},{"振替枠照合結果ID":"rec-001","欠席振替受付ID":"rec-0042","授業枠ID":"rec-0156","希望日":"2025-01-21T00:00:00Z","候補枠数":1,"振替先判定":"振替先決定可","照合状態":"振替決定・保護者通知済み","保護者通知日時":"2025-01-16T14:30:00Z","照合実行者":"主任","照合実施日時":"2025-01-16T13:45:00Z","作成日時":"2025-01-16T13:45:00Z","更新日時":"2025-01-16T14:30:00Z","作成者":"山田花子"},{"振替枠照合結果ID":"rec-001","欠席振替受付ID":"rec-002","授業枠ID":"rec-003","希望日":"2025-01-16T10:00:00","候補枠数":3,"振替先判定":"振替先決定可","照合状態":"振替決定・保護者通知済み","保護者通知日時":"2025-01-10T14:30:00","照合実行者":"教務主任","照合実施日時":"2025-01-09T09:15:00","作成日時":"2025-01-09T09:15:00","更新日時":"2025-01-10T14:35:00","作成者":"山田花子"},{"振替枠照合結果ID":"rec-001","欠席振替受付ID":"rec-0847","授業枠ID":"rec-2156","希望日":"2025-01-15T10:00:00","候補枠数":3,"振替先判定":"振替先決定可","照合状態":"振替枠確認中","保護者通知日時":null,"照合実行者":"主任教諭","照合実施日時":"2025-01-10T14:30:00","作成日時":"2025-01-10T14:30:00","更新日時":"2025-01-10T14:30:00","作成者":"山田花子"},{"振替枠照合結果ID":"rec-001","欠席振替受付ID":"rec-002","授業枠ID":null,"希望日":"2024-01-15","候補枠数":3,"振替先判定":"振替先未決","照合状態":"振替枠確認中","保護者通知日時":null,"照合実行者":"教務主任","照合実施日時":"2024-01-08T10:30:00","作成日時":"2024-01-08T10:30:00","更新日時":"2024-01-08T10:30:00","作成者":"山田花子"},{"振替枠照合結果ID":"rec-001","欠席振替受付ID":"rec-002","授業枠ID":null,"希望日":"2025-01-15T10:00:00Z","候補枠数":0,"振替先判定":"振替先未決","照合状態":"振替枠確認中","保護者通知日時":null,"照合実行者":"教務主任","照合実施日時":"2025-01-14T14:30:00Z","作成日時":"2025-01-14T14:30:00Z","更新日時":"2025-01-14T14:30:00Z","作成者":"山田花子"}],"振替決定":[{"振替決定ID":"rec-001","欠席振替受付ID":"rec-002","振替先授業枠ID":"rec-003","振替枠照合結果ID":"rec-004","生徒ID":"rec-005","保護者ID":"rec-006","振替決定状態":"完了","振替先決定可否":true,"振替決定日時":"2024-11-15 14:30:00","保護者通知日時":"2024-11-15 15:45:00","決定者ID":"rec-007","備考":"希望日11月22日（金）に複数枠あり。第一希望の16:00枠で決定。保護者へメール通知済み。","作成日時":"2024-11-15 14:25:00"},{"振替決定ID":"rec-001","欠席振替受付ID":"rec-102","振替先授業枠ID":"","振替枠照合結果ID":"rec-203","生徒ID":"rec-301","保護者ID":"rec-401","振替決定状態":"振替枠確認中","振替先決定可否":false,"振替決定日時":"","保護者通知日時":"2024-12-15 14:30:00","決定者ID":"rec-501","備考":"希望日12月22日は満枠のため、代替案として12月24日・25日を提示済み。保護者からの返答待ち中。","作成日時":"2024-12-15 10:45:00"},{"振替決定ID":"rec-001","欠席振替受付ID":"rec-002","振替先授業枠ID":null,"振替枠照合結果ID":"rec-003","生徒ID":"rec-004","保護者ID":"rec-005","振替決定状態":"振替枠確認中","振替先決定可否":false,"振替決定日時":null,"保護者通知日時":null,"決定者ID":"rec-006","備考":"希望日（1月15日）の同時間帯は満枠のため、翌週の代替日程を確認中","作成日時":"2025-01-10 14:30:00"},{"振替決定ID":"rec-001","欠席振替受付ID":"rec-002","振替先授業枠ID":null,"振替枠照合結果ID":null,"生徒ID":"rec-003","保護者ID":"rec-004","振替決定状態":"受付済み","振替先決定可否":null,"振替決定日時":null,"保護者通知日時":null,"決定者ID":null,"備考":"2月15日の数学授業欠席。振替希望日は2月22日。","作成日時":"2025-02-10 09:30:00"},{"振替決定ID":"rec-001","欠席振替受付ID":"rec-042","振替先授業枠ID":"rec-157","振替枠照合結果ID":"rec-089","生徒ID":"rec-203","保護者ID":"rec-304","振替決定状態":"振替決定・保護者通知済み","振替先決定可否":true,"振替決定日時":"2024-11-15 14:30:00","保護者通知日時":"2024-11-15 15:45:00","決定者ID":"rec-501","備考":"保護者から提示した3候補（11/22、11/29、12/6）のうち、11/29 15時の枠を選択。確認メール送信済み。","作成日時":"2024-11-14 09:20:00"},{"振替決定ID":"rec-001","欠席振替受付ID":"rec-002","振替先授業枠ID":"","振替枠照合結果ID":"rec-003","生徒ID":"rec-004","保護者ID":"rec-005","振替決定状態":"振替枠確認中","振替先決定可否":false,"振替決定日時":"","保護者通知日時":"2024-12-15 14:30:00","決定者ID":"rec-006","備考":"希望日12/20は満枠のため、12/22(土)14:00枠を代替案として保護者に提案中","作成日時":"2024-12-15 10:45:00"},{"振替決定ID":"rec-001","欠席振替受付ID":"rec-002","振替先授業枠ID":"rec-003","振替枠照合結果ID":"rec-004","生徒ID":"rec-005","保護者ID":"rec-006","振替決定状態":"完了","振替先決定可否":true,"振替決定日時":"2024-11-15 14:30:00","保護者通知日時":"2024-11-15 15:45:00","決定者ID":"rec-007","備考":"希望日11月22日（金）の16時枠で決定。保護者へメール通知済み。","作成日時":"2024-11-14 09:20:00"},{"振替決定ID":"rec-001","欠席振替受付ID":"rec-042","振替先授業枠ID":"rec-157","振替枠照合結果ID":"rec-089","生徒ID":"rec-203","保護者ID":"rec-087","振替決定状態":"振替決定・保護者通知済み","振替先決定可否":true,"振替決定日時":"2024-11-15 14:30:00","保護者通知日時":"2024-11-15 15:45:00","決定者ID":"rec-501","備考":"部活動の全国大会出場のため希望日から3日後の同時間帯に変更。保護者・生徒・顧問で事前調整済み。","作成日時":"2024-11-15 14:30:00"},[{"振替決定ID":"rec-001","欠席振替受付ID":"rec-101","振替先授業枠ID":"rec-201","振替枠照合結果ID":"rec-301","生徒ID":"rec-401","保護者ID":"rec-501","振替決定状態":"振替決定・保護者通知済み","振替先決定可否":true,"振替決定日時":"2024-11-15T10:30:00","保護者通知日時":"2024-11-15T14:45:00","決定者ID":"rec-601","備考":"兄が希望日の同時間帯で振替決定。保護者より了承を得た。","作成日時":"2024-11-15T10:25:00"},{"振替決定ID":"rec-002","欠席振替受付ID":"rec-102","振替先授業枠ID":"rec-202","振替枠照合結果ID":"rec-302","生徒ID":"rec-402","保護者ID":"rec-501","振替決定状態":"振替決定・保護者通知済み","振替先決定可否":true,"振替決定日時":"2024-11-15T10:35:00","保護者通知日時":"2024-11-15T14:45:00","決定者ID":"rec-601","備考":"妹が別の時間帯で振替決定。兄と異なる曜日・時間での対応。","作成日時":"2024-11-15T10:32:00"}],{"振替決定ID":"rec-001","欠席振替受付ID":"rec-002","振替先授業枠ID":"rec-003","振替枠照合結果ID":"rec-004","生徒ID":"rec-005","保護者ID":"rec-006","振替決定状態":"振替決定・保護者通知済み","振替先決定可否":true,"振替決定日時":"2025-01-15T14:30:00","保護者通知日時":"2025-01-15T16:45:00","決定者ID":"rec-007","備考":"当初1月20日決定→保護者希望により1月22日に変更。火曜18:00枠で確定。","作成日時":"2025-01-10T09:15:00"}],"フォロー連絡":[{"フォロー連絡ID":"rec-001","体験授業ID":"rec-087","子供の様子記録ID":"rec-156","保護者ID":"rec-042","生徒ID":"rec-203","文面下書き":"本日は体験授業にご参加いただきありがとうございました。お子さんは積極的に問題に取り組み、特に図形問題では丁寧な図解を心がけていました。次回は方程式の応用問題に進むことをお勧めします。","状態":"確認待ち","送信済みフラグ":false,"送信日時":null,"送信確認者":null,"作成日時":"2024-11-15 16:45:00","更新日時":"2024-11-15 16:45:00","作成者":"鈴木健一"},{"フォロー連絡ID":"rec-001","体験授業ID":"rec-042","子供の様子記録ID":"rec-087","保護者ID":"rec-156","生徒ID":"rec-203","文面下書き":"この度は体験授業にご参加いただきありがとうございました。お子さんは集中力があり、問題に丁寧に取り組まれていました。次回のご案内をさせていただきます。","状態":"体験フォロー連絡済み","送信済みフラグ":true,"送信日時":"2024-11-15 14:30:00","送信確認者":"山田塾長","作成日時":"2024-11-14 09:45:00","更新日時":"2024-11-15 14:30:00","作成者":"佐藤花子"},{"フォロー連絡ID":"rec-001","体験授業ID":"rec-042","子供の様子記録ID":null,"保護者ID":"rec-087","生徒ID":"rec-156","文面下書き":null,"状態":"受付済み","送信済みフラグ":false,"送信日時":null,"送信確認者":null,"作成日時":"2025-01-15 10:30:00","更新日時":"2025-01-15 10:30:00","作成者":"佐藤花子"},{"フォロー連絡ID":"rec-001","体験授業ID":"rec-087","子供の様子記録ID":"rec-156","保護者ID":"rec-042","生徒ID":"rec-089","文面下書き":"この度は体験授業にご参加いただきありがとうございました。お子さんは算数の図形問題に積極的に取り組まれていました。次回の体験授業は2月15日（土）14:00からを予定しております。ご都合つきましたらお気軽にお申し込みください。","状態":"体験フォロー連絡済み","送信済みフラグ":true,"送信日時":"2025-02-10 10:30:00","送信確認者":"佐藤花子","作成日時":"2025-02-09 15:45:00","更新日時":"2025-02-10 10:30:00","作成者":"山田次郎"},{"フォロー連絡ID":"rec-001","体験授業ID":"rec-087","子供の様子記録ID":"rec-042","保護者ID":"rec-156","生徒ID":"rec-203","文面下書き":"体験授業ご参加ありがとうございました。算数の基礎計算で良好な理解が見られました。次回は図形問題に進むことをお勧めします。","状態":"差し戻し待ち修正","送信済みフラグ":false,"送信日時":null,"送信確認者":null,"作成日時":"2025-01-15 14:30:00","更新日時":"2025-01-16 10:45:00","作成者":"山田花子"},{"フォロー連絡ID":"rec-001","体験授業ID":"rec-exp-0847","子供の様子記録ID":"rec-obs-2156","保護者ID":"rec-par-0392","生徒ID":"rec-stu-1203","文面下書き":"本日の体験授業にご参加いただきありがとうございました。お姉さんは集中力が高く、積極的に質問されていました。次回は応用問題にも挑戦してみましょう。","状態":"体験フォロー連絡済み","送信済みフラグ":true,"送信日時":"2024-11-16 14:30:00","送信確認者":"佐藤由美","作成日時":"2024-11-15 09:45:00","更新日時":"2024-11-16 14:30:00","作成者":"山田花子"},{"フォロー連絡ID":"rec-001","体験授業ID":"rec-042","子供の様子記録ID":"rec-087","保護者ID":"rec-156","生徒ID":"rec-203","文面下書き":"本日の体験授業お疲れ様でした。算数の基礎計算で良い集中力を見せていました。次回は文章題に挑戦予定です。","状態":"体験フォロー連絡済み","送信済みフラグ":true,"送信日時":"2024-11-15 14:30:00","送信確認者":null,"作成日時":"2024-11-15 10:45:00","更新日時":"2024-11-15 14:30:00","作成者":"山田花子"},{"フォロー連絡ID":"rec-001","体験授業ID":"rec-087","子供の様子記録ID":"rec-156","保護者ID":"rec-042","生徒ID":"rec-089","文面下書き":"体験授業後、お子さんの前向きな姿勢をお見かけしました。入会のご検討をいただきありがとうございます。今後のカリキュラムについてご説明させていただきたく存じます。","状態":"体験フォロー連絡済み","送信済みフラグ":true,"送信日時":"2025-01-22 14:30:00","送信確認者":"佐藤花子","作成日時":"2025-01-21 09:15:00","更新日時":"2025-01-22 14:30:00","作成者":"山田次郎"},{"フォロー連絡ID":"rec-001","体験授業ID":"rec-042","子供の様子記録ID":"rec-087","保護者ID":"rec-156","生徒ID":"rec-203","文面下書き":"本日の体験授業お疲れ様でした。算数の計算問題で集中力を発揮されていました。今後の学習について、改めてご相談させていただきたくお電話いたします。","状態":"一覧に記録済み","送信済みフラグ":false,"送信日時":null,"送信確認者":null,"作成日時":"2025-01-15T14:30:00","更新日時":"2025-01-16T09:45:00","作成者":"山田花子"},{"フォロー連絡ID":"rec-001","体験授業ID":"rec-087","子供の様子記録ID":"rec-156","保護者ID":"rec-234","生徒ID":"rec-045","文面下書き":"本日の体験授業お疲れ様でした。算数の計算問題で集中力を見せてくれました。今後の学習について相談させてください。","状態":"一覧に記録済み","送信済みフラグ":true,"送信日時":null,"送信確認者":"佐藤花子","作成日時":"2025-01-15 14:30:00","更新日時":"2025-01-16 09:45:00","作成者":"鈴木健太"}],"月謝入金状況":[{"月謝入金状況ID":"rec-001","生徒ID":"rec-0042","対象年月":"2025-04","入金記録有無":true,"入金状況":"月謝入金確認済み","入金確認日時":"2025-04-30 14:23:15","照合開始日":"2025-04-25 09:00:00","作成日時":"2025-04-30 14:23:15","更新日時":"2025-04-30 14:23:15","作成者":"山田花子"},{"月謝入金状況ID":"rec-001","生徒ID":"rec-0042","対象年月":"2025-05","入金記録有無":false,"入金状況":"未入金把握","入金確認日時":"2025-05-31 15:30:00","照合開始日":"2025-05-31 09:00:00","作成日時":"2025-05-31 15:30:00","更新日時":"2025-05-31 15:30:00","作成者":"田中太郎"},{"月謝入金状況ID":"rec-001","生徒ID":"rec-0042","対象年月":"2025-01","入金記録有無":true,"入金状況":"月謝入金確認済み","入金確認日時":"2025-02-03 09:15:00","照合開始日":"2025-01-31 16:30:00","作成日時":"2025-01-31 16:45:00","更新日時":"2025-02-03 09:15:00","作成者":"山田花子"},{"月謝入金状況ID":"rec-001","生徒ID":"rec-0042","対象年月":"2025-01","入金記録有無":true,"入金状況":"月謝入金確認済み","入金確認日時":"2025-02-28 14:30:00","照合開始日":"2025-02-28 09:00:00","作成日時":"2025-02-28 14:35:00","更新日時":"2025-02-28 14:35:00","作成者":"山田花子"},{"月謝入金状況ID":"rec-001","生徒ID":"rec-0847","対象年月":"2025-01","入金記録有無":true,"入金状況":"月謝入金確認済み","入金確認日時":"2025-02-05 14:30:00","照合開始日":"2025-02-03 09:00:00","作成日時":"2025-02-05 14:35:22","更新日時":"2025-02-05 14:35:22","作成者":"山田花子"},{"月謝入金状況ID":"rec-001","生徒ID":"rec-042","対象年月":"2025-01","入金記録有無":false,"入金状況":"未入金把握","入金確認日時":"2025-02-03T14:30:00","照合開始日":"2025-02-01T09:00:00","作成日時":"2025-02-03T14:30:00","更新日時":"2025-02-03T14:30:00","作成者":"山田花子"},{"月謝入金状況ID":"rec-001","生徒ID":"std-0847","対象年月":"2025-04","入金記録有無":true,"入金状況":"月謝入金確認済み","入金確認日時":"2025-05-02 14:30:00","照合開始日":"2025-05-01 09:00:00","作成日時":"2025-05-02 14:35:00","更新日時":"2025-05-02 14:35:00","作成者":"山田花子"},{"月謝入金状況ID":"rec-001","生徒ID":"rec-002","対象年月":"2025-03","入金記録有無":true,"入金状況":"月謝入金確認済み","入金確認日時":"2025-04-01 09:30:00","照合開始日":"2025-04-01 08:00:00","作成日時":"2025-04-01 09:35:00","更新日時":"2025-04-01 09:35:00","作成者":"山田花子"},{"月謝入金状況ID":"rec-001","生徒ID":"rec-0847","対象年月":"2025-01","入金記録有無":true,"入金状況":"月謝入金確認済み","入金確認日時":"2025-01-10 14:30:00","照合開始日":"2025-01-06 09:00:00","作成日時":"2025-01-10 14:30:00","更新日時":"2025-01-10 14:30:00","作成者":"山田花子"},{"月謝入金状況ID":"rec-20250131-001","生徒ID":"rec-student-0847","対象年月":"2025-01","入金記録有無":true,"入金状況":"月謝入金確認済み","入金確認日時":"2025-01-31 16:45:00","照合開始日":"2025-01-27 09:00:00","作成日時":"2025-01-31 16:50:12","更新日時":"2025-01-31 16:50:12","作成者":"山田花子"}],"操作履歴":[{"操作履歴ID":"rec-001","ログインユーザーID":"rec-0847","操作日時":"2024-12-15 09:23:45","操作種別":"登録","対象テーブル名":"欠席連絡","対象ID":"rec-5234","操作内容":"2024年12月16日の欠席連絡を新規登録。児童：山田太郎、理由：発熱のため","IPアドレス":"203.0.113.42","作成日時":"2024-12-15 09:23:45","作成者":"システム"},{"操作履歴ID":"rec-20250115-0847","ログインユーザーID":"user-001","操作日時":"2025-01-15T08:47:23+09:00","操作種別":"確認","対象テーブル名":"欠席連絡","対象ID":"absence-20250115-0012","操作内容":"2年A組・山田太郎の1月15日欠席連絡を確認・承認しました。理由：風邪のため。保護者確認済み。","IPアドレス":"192.168.1.105","作成日時":"2025-01-15T08:47:23+09:00","作成者":"鈴木花子"},{"操作履歴ID":"rec-001","ログインユーザーID":"user-047","操作日時":"2024-11-15T14:32:18+09:00","操作種別":"登録","対象テーブル名":"振替授業日程","対象ID":"sub-class-2024-1127","操作内容":"振替授業日程を新規作成。元授業日: 2024年11月8日(金)3限、振替日: 2024年11月27日(水)4限、講師: 鈴木美咲、教室: 3階301室","IPアドレス":"192.168.1.105","作成日時":"2024-11-15T14:32:18+09:00","作成者":"山田次郎"},{"操作履歴ID":"rec-001","ログインユーザーID":"rec-0847","操作日時":"2024-11-15 14:32:18","操作種別":"更新","対象テーブル名":"振替授業出席予定","対象ID":"rec-5293","操作内容":"11月22日(金)の数学振替授業の出席予定を「欠席予定」から「出席予定」に変更","IPアドレス":"203.0.113.45","作成日時":"2024-11-15 14:32:18","作成者":"保護者ポータル"},{"操作履歴ID":"rec-20250115-0847","ログインユーザーID":"rec-admin-0012","操作日時":"2025-01-15T08:47:23+09:00","操作種別":"削除","対象テーブル名":"ログインユーザー","対象ID":"rec-user-0156","操作内容":"ユーザーアカウント「鈴木健一」(user_code: USR-20230401)を削除。権限レベル2、最終ログイン日2024年12月20日。","IPアドレス":"192.168.1.105","作成日時":"2025-01-15T08:47:24+09:00","作成者":"山田花子"},{"操作履歴ID":"rec-001","ログインユーザーID":"rec-u-042","操作日時":"2024-11-15 14:32:18","操作種別":"確認","対象テーブル名":"月間欠席統計レポート","対象ID":"rec-r-2024-11","操作内容":"2024年11月度の欠席統計レポートを確認。全29名中欠席者3名、遅刻者2名、早退者1名。","IPアドレス":"192.168.1.105","作成日時":"2024-11-15 14:32:18","作成者":"田中太郎"},{"操作履歴ID":"rec-20250115-0847","ログインユーザーID":"rec-user-0342","操作日時":"2025-01-15 08:47:23","操作種別":"送信","対象テーブル名":"欠席通知","対象ID":"rec-absence-5821","操作内容":"生徒ID rec-student-1204 (山田太郎)の欠席確認通知メールを保護者(山田花子)へ送信。欠席日: 2025-01-15、理由: 発熱による体調不良","IPアドレス":"192.168.1.105","作成日時":"2025-01-15 08:47:23","作成者":"佐藤美咲"},{"操作履歴ID":"rec-001","ログインユーザーID":"rec-002","操作日時":"2024-11-15T14:32:18+09:00","操作種別":"更新","対象テーブル名":"欠席振替","対象ID":"rec-003","操作内容":"2024年10月分の欠席振替データを修正。生徒ID:rec-004(山田花子)の欠席日を10月8日から10月9日に変更、振替実施日を10月22日から10月25日に変更","IPアドレス":"192.168.1.105","作成日時":"2024-11-15T14:32:18+09:00","作成者":"鈴木次郎"},{"操作履歴ID":"rec-001","ログインユーザーID":"rec-0847","操作日時":"2025-03-28T09:15:32","操作種別":"削除","対象テーブル名":"振替授業スケジュール","対象ID":"rec-2024-spring-batch","操作内容":"2024年度春学期振替授業スケジュール 全47件を一括削除。新学期開始に伴う定期メンテナンス","IPアドレス":"192.168.1.105","作成日時":"2025-03-28T09:15:32","作成者":"山田花子"},{"操作履歴ID":"rec-001","ログインユーザーID":"user-2847","操作日時":"2024-11-15 09:23:45","操作種別":"ログイン","対象テーブル名":"ログインユーザー","対象ID":"user-2847","操作内容":"保護者ポータルへのログイン成功。メールアドレス: tanaka.hanako@example.com","IPアドレス":"203.0.113.42","作成日時":"2024-11-15 09:23:46","作成者":"認証システム"}],"振替授業枠":[{"振替授業枠ID":"rec-001","授業枠ID":"rec-0847","授業日":"2024-01-15 14:00:00","定員":5,"残り枠数":3,"状態":"受付済み","作成日時":"2024-01-15 09:30:00","更新日時":"2024-01-15 09:30:00","作成者":"rec-user-0234"},{"振替授業枠ID":"rec-001","授業枠ID":"rec-0847","授業日":"2025-01-15T16:00:00","定員":"20","残り枠数":"0","状態":"振替枠確認中","作成日時":"2025-01-08T09:30:00","更新日時":"2025-01-10T14:15:00","作成者":"rec-u0234"},{"振替授業枠ID":"rec-001","授業枠ID":"rec-042","授業日":"2025-01-15T16:00:00","定員":3,"残り枠数":0,"状態":"振替決定・保護者通知済み","作成日時":"2025-01-08T10:30:00","更新日時":"2025-01-10T14:45:00","作成者":"rec-u-087"},{"振替授業枠ID":"rec-001","授業枠ID":"rec-PE-2024-FRI-003","授業日":"2025-01-17T14:30:00","定員":3,"残り枠数":3,"状態":"振替枠確認中","作成日時":"2025-01-10T09:15:00","更新日時":"2025-01-10T09:15:00","作成者":"rec-user-0847"},{"振替授業枠ID":"rec-001","授業枠ID":"rec-042","授業日":"2025-02-15T14:00:00","定員":4,"残り枠数":0,"状態":"振替枠確認中","作成日時":"2025-01-28T09:30:00","更新日時":"2025-01-30T16:45:00","作成者":"rec-u-089"},{"振替授業枠ID":"rec-001","授業枠ID":"rec-042","授業日":"2025-01-15T14:00:00","定員":4,"残り枠数":0,"状態":"完了","作成日時":"2024-12-20T10:30:00","更新日時":"2025-01-15T15:45:00","作成者":"rec-user-078"},{"振替授業枠ID":"rec-001","授業枠ID":"rec-042","授業日":"2025-02-15T14:00:00","定員":25,"残り枠数":25,"状態":"受付済み","作成日時":"2025-01-20T09:30:00","更新日時":"2025-01-20T09:30:00","作成者":"rec-u-003"},{"振替授業枠ID":"rec-001","授業枠ID":"rec-042","授業日":"2025-01-22T14:00:00","定員":1,"残り枠数":0,"状態":"振替決定・保護者通知済み","作成日時":"2025-01-15T09:30:00","更新日時":"2025-01-20T16:45:00","作成者":"rec-u-089"},{"振替授業枠ID":"rec-001","授業枠ID":"rec-042","授業日":"2025-02-15T14:00:00","定員":8,"残り枠数":8,"状態":"受付済み","作成日時":"2025-01-02T09:30:00","更新日時":"2025-01-02T09:30:00","作成者":"rec-u-087"},{"振替授業枠ID":"rec-001","授業枠ID":"rec-042","授業日":"2025-02-15 14:00:00","定員":8,"残り枠数":8,"状態":"受付済み","作成日時":"2025-01-20 09:30:00","更新日時":"2025-01-20 09:30:00","作成者":"rec-u-087"}],"授業枠（振替先が未決のときは空欄":[{"授業枠ID":"rec-001","授業日":"2025-01-15T16:00:00","授業名":"小学生算数クラス","担当講師名":"田中太郎","定員":8,"残席数":6,"振替可能フラグ":true,"振替先状態":"振替決定・保護者通知済み","作成日時":"2024-12-20T10:30:00","更新日時":"2025-01-10T14:15:00","作成者":"山田花子"},{"授業枠ID":"rec-001","授業日":"2025-02-15T16:00:00","授業名":"中学生英語クラス","担当講師名":"鈴木花子","定員":8,"残席数":3,"振替可能フラグ":true,"振替先状態":"振替枠確認中","作成日時":"2025-01-20T10:30:00","更新日時":"2025-01-22T14:15:00","作成者":"山田太郎"},{"授業枠ID":"rec-001","授業日":"2024-12-14 16:00:00","授業名":"小学生算数クラス","担当講師名":"田中太郎","定員":8,"残席数":0,"振替可能フラグ":false,"振替先状態":"受付済み一覧に記録済み","作成日時":"2024-11-20 10:30:00","更新日時":"2024-12-10 14:15:00","作成者":"山田花子"},{"授業枠ID":"rec-001","授業日":"2025-02-15T16:00:00","授業名":"小学生算数クラス","担当講師名":"田中太郎","定員":8,"残席数":1,"振替可能フラグ":true,"振替先状態":"受付済み一覧に記録済み","作成日時":"2025-01-20T10:30:00","更新日時":"2025-02-10T14:15:00","作成者":"佐藤花子"},{"授業枠ID":"rec-001","授業日":"2025-02-15T16:00:00","授業名":"小学生算数クラス","担当講師名":"田中太郎","定員":8,"残席数":6,"振替可能フラグ":false,"振替先状態":"振替決定・保護者通知済み","作成日時":"2025-01-20T10:30:00","更新日時":"2025-02-10T14:15:00","作成者":"山田花子"},{"授業枠ID":"rec-001","授業日":"2025-02-15T16:00:00","授業名":"中学生英語クラス","担当講師名":"山田花子","定員":8,"残席数":2,"振替可能フラグ":true,"振替先状態":"受付済み一覧に記録済み","作成日時":"2025-01-20T10:30:00","更新日時":"2025-01-28T14:15:00","作成者":"佐藤次郎"},{"授業枠ID":"rec-001","授業日":"2024-12-14 16:30:00","授業名":"中学生英語クラス","担当講師名":"山田花子","定員":8,"残席数":2,"振替可能フラグ":true,"振替先状態":"振替枠確認中","作成日時":"2024-12-01 10:15:00","更新日時":"2024-12-10 14:20:00","作成者":"佐藤次郎"},{"授業枠ID":"rec-001","授業日":"2024-12-21T16:00:00","授業名":"中学生英語クラス","担当講師名":"鈴木美咲","定員":8,"残席数":3,"振替可能フラグ":false,"振替先状態":"受付済み一覧に記録済み","作成日時":"2024-11-15T10:30:00","更新日時":"2024-12-01T14:15:00","作成者":"田中太郎"},{"授業枠ID":"rec-001","授業日":"2024-01-31T16:00:00","授業名":"小学生算数クラス","担当講師名":"田中太郎","定員":"8","残席数":"0","振替可能フラグ":true,"振替先状態":"振替決定・保護者通知済み","作成日時":"2024-01-15T09:30:00","更新日時":"2024-01-29T14:15:00","作成者":"佐藤花子"},{"授業枠ID":"rec-001","授業日":"2025-04-12 15:00:00","授業名":"中学生英語クラス","担当講師名":"山田花子","定員":12,"残席数":12,"振替可能フラグ":true,"振替先状態":"受付済み","作成日時":"2025-03-20 10:30:00","更新日時":"2025-03-20 10:30:00","作成者":"佐藤次郎"}]};
+window.AIVIC_PAGE_SCREEN_ID = "scr-1797935709109";
+window.AIVIC_PAGE_INIT_JS = "function(container, apiUrl, tables) { const stateButtons = container.querySelectorAll('[data-state]'); const memoInput = container.querySelector('#memo-input'); const recordDisplay = container.querySelector('#record-display'); const shareParentBtn = container.querySelector('#share-parent-btn'); const shareTutorBtn = container.querySelector('#share-tutor-btn'); const messagePreview = container.querySelector('#message-preview'); const editMessageBtn = container.querySelector('#edit-message-btn'); const sendMessageBtn = container.querySelector('#send-message-btn'); const contactAllBtn = container.querySelector('#contact-all-btn'); let selectedStates = new Set(); stateButtons.forEach(btn => { btn.addEventListener('click', function() { const state = this.dataset.state; if(selectedStates.has(state)) { selectedStates.delete(state); this.classList.remove('selected'); } else { selectedStates.add(state); this.classList.add('selected'); } updateRecordDisplay(); }); }); function updateRecordDisplay() { const stateLabels = { 'focused': '集中できた', 'questions': '質問が多かった', 'understood': '理解が進んだ', 'issue': '課題が残った', 'enjoyed': '楽しそうだった', 'quiet': '静かだった' }; const states = Array.from(selectedStates).map(s => stateLabels[s]); const memo = memoInput.value; const display = (states.length > 0 ? '様子: ' + states.join(', ') + '\\n' : '') + (memo ? '補足: ' + memo : ''); recordDisplay.textContent = display || '選択した様子とメモが表示されます'; } memoInput.addEventListener('input', updateRecordDisplay); shareParentBtn.addEventListener('click', function() { const display = recordDisplay.textContent; const draft = 'いつもお世話になっております。\\n\\n本日の授業での様子をお知らせいたします。\\n\\n' + display + '\\n\\nご不明な点がありましたら、いつでもお気軽にお問い合わせください。\\nよろしくお願いいたします。'; messagePreview.textContent = draft; alert('保護者向け文面を自動生成しました'); }); shareTutorBtn.addEventListener('click', function() { alert('記録内容を塾長へ共有しました'); }); editMessageBtn.addEventListener('click', function() { const newText = prompt('文面を編集してください:', messagePreview.textContent); if(newText !== null) { messagePreview.textContent = newText; } }); sendMessageBtn.addEventListener('click', function() { alert('フォロー連絡を送信しました'); }); contactAllBtn.addEventListener('click', function() { alert('未連絡の親子へ連絡を送信しました'); }); }";
+</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<nav data-aivic-system-switcher style="position:sticky;top:0;z-index:2147483000;display:flex;align-items:center;overflow-x:auto;background:var(--top-bar-bg);color:var(--top-bar-text);border-bottom:1px solid var(--top-bar-border,var(--border));padding:0 12px;height:40px;flex-shrink:0;"><span data-aivic-app-name style="padding:6px 14px;font-size:13px;font-weight:700;letter-spacing:0.02em;color:var(--top-bar-text);white-space:nowrap;">保護者窓口</span><a href="./scr-1797935820608.html" data-aivic-nav-system="itg-2" style="padding:6px 14px;text-decoration:none;font-size:13px;white-space:nowrap;color:var(--top-bar-text);opacity:0.72;border-bottom:2px solid transparent;font-weight:400;">体験授業後フォロー・子供の様子共有システム</a><a href="./scr-1797935913488.html" data-aivic-nav-system="itg-3" style="padding:6px 14px;text-decoration:none;font-size:13px;white-space:nowrap;color:var(--top-bar-text);opacity:0.72;border-bottom:2px solid transparent;font-weight:400;">月謝入金管理システム</a><a href="./scr-1797935697897.html" data-aivic-nav-system="itg-1" style="padding:6px 14px;text-decoration:none;font-size:13px;white-space:nowrap;color:var(--top-bar-text);opacity:1;border-bottom:2px solid currentColor;font-weight:600;">保護者連絡・欠席振替管理システム</a></nav>
+  <div class="shell" data-aivic-shell-pattern="command_center" data-aivic-nav-position="top" data-aivic-density="compact">
+    <header class="top-bar">
+      <div class="top-bar-left">
+        <div class="app-title">保護者窓口</div>
+        <nav class="nav-top">
+          <button class="nav-top-btn aivic-active" data-aivic-nav="scr-1797935697897" onclick="window.location.href='./scr-1797935697897.html'">欠席・振替受付</button>
+          <button class="nav-top-btn" data-aivic-nav="scr-1797935709109" onclick="window.location.href='./scr-1797935709109.html'">子供の様子記録</button>
+          <button class="nav-top-btn" data-aivic-nav="scr-1797935720517" onclick="window.location.href='./scr-1797935720517.html'">月謝入金状況</button>
+        </nav>
+      </div>
+      <div class="top-bar-right">
+        <div class="user-avatar">U</div>
+        <div class="user-name">ユーザー</div>
+        <a href="./login.html" class="logout-link">ログアウト</a>
+      </div>
+    </header>
+
+    <div class="main-container">
+      <main class="content-area">
+        <div data-aivic-panel="scr-1797935697897" style="display:none"></div>
+        <div data-aivic-panel="scr-1797935709109">
+  <style>
+    [data-aivic-panel="scr-1797935709109"] {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      padding: 24px;
+      gap: 24px;
+      font-family: var(--font-family);
+      color: var(--text);
+    }
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .two-column {
+      display: flex;
+      gap: 24px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .left-column {
+      flex: 0 0 60%;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      min-height: 0;
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+
+    .left-column::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .left-column::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .left-column::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 3px;
+    }
+
+    .right-column {
+      flex: 0 0 40%;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      min-height: 0;
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+
+    .right-column::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .right-column::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .right-column::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 3px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: var(--border-width) solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .form-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .form-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .form-value {
+      font-size: 13px;
+      color: var(--text);
+      padding: 8px 12px;
+      background: var(--bg-main);
+      border-radius: var(--radius-control);
+    }
+
+    .button-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 8px 16px;
+      border-radius: var(--radius-control);
+      border: var(--border-width) solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all var(--motion-duration) ease;
+      font-family: var(--font-family);
+      white-space: nowrap;
+      flex: 1;
+      min-width: 100px;
+    }
+
+    .btn:hover {
+      background: var(--border);
+      border-color: var(--text-muted);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .state-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .state-btn {
+      padding: 10px 12px;
+      border-radius: var(--radius-control);
+      border: var(--border-width) solid var(--border);
+      background: var(--bg-main);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all var(--motion-duration) ease;
+      font-family: var(--font-family);
+    }
+
+    .state-btn:hover {
+      border-color: var(--text-muted);
+    }
+
+    .state-btn.selected {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: white;
+    }
+
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: var(--border-width) solid var(--border);
+      border-radius: var(--radius-control);
+      font-family: var(--font-family);
+      font-size: 13px;
+      color: var(--text);
+      resize: vertical;
+      min-height: 80px;
+      transition: all var(--motion-duration) ease;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(193, 122, 74, 0.1);
+    }
+
+    .record-display {
+      background: var(--bg-main);
+      border: var(--border-width) solid var(--border);
+      border-radius: var(--radius-control);
+      padding: 12px;
+      font-size: 13px;
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 60px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .message-draft {
+      background: var(--bg-main);
+      border: var(--border-width) solid var(--border);
+      border-radius: var(--radius-control);
+      padding: 12px;
+      font-size: 13px;
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .table-wrapper {
+      background: var(--bg-card);
+      border: var(--border-width) solid var(--border);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 200px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    thead {
+      background: var(--bg-card);
+      border-bottom: var(--border-width) solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    thead tr {
+      display: flex;
+      width: 100%;
+    }
+
+    thead th {
+      flex: 1;
+      padding: 12px 12px;
+      text-align: left;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 12px;
+    }
+
+    tbody {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    tbody::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    tbody::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    tbody::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 3px;
+    }
+
+    tbody tr {
+      display: flex;
+      width: 100%;
+      border-bottom: var(--border-width) solid var(--border);
+      padding: 0;
+      transition: background var(--motion-duration) ease;
+    }
+
+    tbody tr:hover {
+      background: rgba(193, 122, 74, 0.05);
+    }
+
+    tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    tbody td {
+      flex: 1;
+      padding: 10px 12px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      font-size: 12px;
+    }
+
+    .state-badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      white-space: nowrap;
+      background: var(--bg-main);
+      color: var(--text-muted);
+    }
+
+    .state-badge.completed {
+      background: rgba(100, 150, 100, 0.1);
+      color: #667f66;
+    }
+
+    .state-badge.pending {
+      background: rgba(193, 122, 74, 0.1);
+      color: var(--primary);
+    }
+
+    .action-cell {
+      flex: 0.8;
+      padding: 10px 12px;
+    }
+
+    .action-btn {
+      padding: 4px 8px;
+      font-size: 11px;
+      border-radius: var(--radius-control);
+      border: 1px solid var(--border);
+      background: var(--bg-main);
+      color: var(--text);
+      cursor: pointer;
+      transition: all var(--motion-duration) ease;
+      font-family: var(--font-family);
+      white-space: nowrap;
+    }
+
+    .action-btn:hover {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: white;
+    }
+
+    .empty-state {
+      padding: 20px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      min-height: 100px;
+    }
+
+    @media (max-width: 1200px) {
+      .two-column {
+        flex-direction: column;
+        gap: 20px;
+      }
+
+      .left-column {
+        flex: 1;
+        max-height: none;
+      }
+
+      .right-column {
+        flex: 1;
+        max-height: none;
+      }
+    }
+  </style>
+
+  <h1 class="panel-title">子供の様子記録・体験フォロー</h1>
+
+  <div class="two-column">
+    <div class="left-column">
+      <div class="card">
+        <div class="card-title">子供の様子記録フォーム</div>
+        <div class="form-group">
+          <div class="form-label">授業日</div>
+          <div class="form-value">2025-01-15 15:00</div>
+        </div>
+        <div class="form-group">
+          <div class="form-label">生徒名</div>
+          <div class="form-value">田中太郎</div>
+        </div>
+        <div class="form-group">
+          <div class="form-label">様子を選択 (複数選択可)</div>
+          <div class="state-buttons">
+            <button class="state-btn" data-state="focused">集中できた</button>
+            <button class="state-btn" data-state="questions">質問が多かった</button>
+            <button class="state-btn" data-state="understood">理解が進んだ</button>
+            <button class="state-btn" data-state="issue">課題が残った</button>
+            <button class="state-btn" data-state="enjoyed">楽しそうだった</button>
+            <button class="state-btn" data-state="quiet">静かだった</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <div class="form-label">補足メモ</div>
+          <textarea id="memo-input" placeholder="子供の様子についての詳しいメモを入力してください..."></textarea>
+        </div>
+        <div class="form-group">
+          <div class="form-label">記録内容の確認</div>
+          <div class="record-display" id="record-display">選択した様子とメモが表示されます</div>
+        </div>
+        <div class="button-group">
+          <button class="btn" id="share-tutor-btn">塾長へ共有</button>
+          <button class="btn" id="share-parent-btn">保護者へ共有</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">未連絡体験者一覧</div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th style="flex: 1;">生徒名</th>
+                <th style="flex: 1;">保護者名</th>
+                <th style="flex: 1;">体験授業日</th>
+                <th style="flex: 0.8;">状態</th>
+                <th style="flex: 0.6;">操作</th>
+              </tr>
+            </thead>
+            <tbody id="experience-table">
+              <tr>
+                <td>佐藤次郎</td>
+                <td>佐藤母</td>
+                <td>2025-01-10</td>
+                <td><span class="state-badge pending">体験実施済み</span></td>
+                <td class="action-cell"><button class="action-btn">連絡</button></td>
+              </tr>
+              <tr>
+                <td>鈴木花子</td>
+                <td>鈴木父</td>
+                <td>2025-01-08</td>
+                <td><span class="state-badge pending">体験実施済み</span></td>
+                <td class="action-cell"><button class="action-btn">連絡</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="button-group" style="margin-top: 12px;">
+          <button class="btn btn-primary" id="contact-all-btn">未連絡の親子へ連絡</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="right-column">
+      <div class="card">
+        <div class="card-title">保護者向け文面プレビュー</div>
+        <div class="message-draft" id="message-preview">
+確認・編集ボタンをクリックすると、文面が自動生成されます
+        </div>
+        <div class="button-group">
+          <button class="btn" id="edit-message-btn">確認・編集</button>
+          <button class="btn btn-primary" id="send-message-btn">フォロー連絡送信</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">送信方法</div>
+        <div class="form-group">
+          <div class="state-buttons" style="grid-template-columns: 1fr 1fr 1fr;">
+            <button class="state-btn selected" data-channel="line">LINE</button>
+            <button class="state-btn" data-channel="email">メール</button>
+            <button class="state-btn" data-channel="phone">電話</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+        <div data-aivic-panel="scr-1797935720517" style="display:none"></div>
+      </main>
+    </div>
+
+    <footer class="footer">
+      保護者窓口 © 2025 All rights reserved.
+    </footer>
+  </div>
+
+  
+<script>
+(function() {
+  var TABLE_DEFS = window.AIVIC_TABLES || [];
+  var PRESET_SEED = window.AIVIC_PRESET_SEED || {};
+  var SYSTEM_NAME = window.AIVIC_SYSTEM_NAME || "";
+  var APP_ID = window.AIVIC_APP_ID || "";
+  var API_URL = (window.AIVIC_API_URL && window.AIVIC_API_URL !== "REPLACE_WITH_API_URL")
+    ? window.AIVIC_API_URL : window.location.origin;
+
+  // 通知 helper ( SPA 版と同じ )
+  window.aivicNotify = (function() {
+    function ensureContainer() {
+      var c = document.getElementById("aivic-toast-container");
+      if (c) return c;
+      c = document.createElement("div");
+      c.id = "aivic-toast-container";
+      c.style.cssText = "position:fixed;top:16px;right:16px;z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none;max-width:360px;";
+      document.body.appendChild(c);
+      return c;
+    }
+    function show(msg, type) {
+      var c = ensureContainer();
+      var el = document.createElement("div");
+      el.textContent = msg;
+      el.style.cssText = "padding:10px 16px;border-radius:8px;font-size:13px;line-height:1.4;pointer-events:auto;color:#fff;background:" + (type === "error" ? "#dc2626" : "#d97706");
+      c.appendChild(el);
+      setTimeout(function() {
+        el.style.transition = "opacity .3s";
+        el.style.opacity = "0";
+        setTimeout(function() { if (el.parentNode) el.parentNode.removeChild(el); }, 320);
+      }, type === "error" ? 6000 : 4500);
+    }
+    return {
+      error: function(msg) { show("❌ " + msg, "error"); },
+      warn:  function(msg) { show("⚠️ " + msg, "warn"); },
+    };
+  })();
+
+  // CRUD API ( SPA 版と同じ )
+  window.aivicApi = (function() {
+    function dbErr(op) { window.aivicNotify.error("データベースエラー ( " + op + " ): APIサーバーに接続できません。"); }
+    function newId() { return typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : "id-" + Date.now() + "-" + Math.random().toString(36).slice(2); }
+    function q(i) {
+      var t = TABLE_DEFS[i];
+      var dbP = (window.AIVIC_DB_TYPE && window.AIVIC_DB_TYPE !== "dynamodb") ? "&db=" + encodeURIComponent(window.AIVIC_DB_TYPE) : "";
+      return "?app=" + encodeURIComponent(APP_ID) + "&system=" + encodeURIComponent(SYSTEM_NAME) + "&table=" + encodeURIComponent(t ? t.tableName : "table" + i) + dbP;
+    }
+    return {
+      list: async function(tableIndex) {
+        if (!API_URL) return [];
+        try { var r = await fetch(API_URL + "/api/" + tableIndex + q(tableIndex)); var d = await r.json(); return Array.isArray(d) ? d : (d.items || []); }
+        catch(e) { dbErr("データ取得"); return []; }
+      },
+      save: async function(tableIndex, item) {
+        if (!API_URL) { dbErr("保存"); return null; }
+        var now = new Date().toISOString();
+        var rec = Object.assign({}, item, { id: item.id || newId(), createdAt: item.createdAt || now, updatedAt: now });
+        try { var r = await fetch(API_URL + "/api/" + tableIndex + q(tableIndex), { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(rec) }); return await r.json(); }
+        catch(e) { dbErr("保存"); return null; }
+      },
+      update: async function(tableIndex, id, changes) {
+        if (!API_URL) { dbErr("更新"); return null; }
+        try { var r = await fetch(API_URL + "/api/" + tableIndex + "/" + id + q(tableIndex), { method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify(Object.assign({}, changes, {updatedAt: new Date().toISOString()})) }); return await r.json(); }
+        catch(e) { dbErr("更新"); return null; }
+      },
+      delete: async function(tableIndex, id) {
+        if (!API_URL) { dbErr("削除"); return {deleted:false}; }
+        try { await fetch(API_URL + "/api/" + tableIndex + "/" + id + q(tableIndex), {method:"DELETE"}); return {deleted:true}; }
+        catch(e) { dbErr("削除"); return {deleted:false}; }
+      },
+    };
+  })();
+
+  // showScreen はマルチページ構成ではページ遷移として動く。
+  var _aivicNavLastTime = 0;
+  var _aivicNavLastTarget = "";
+  var _aivicReady = false;
+  window.showScreen = function(screenId) {
+    if (!screenId) return;
+    if (screenId === window.AIVIC_PAGE_SCREEN_ID) return;
+    var targetPath = './' + encodeURIComponent(screenId) + '.html';
+    var currentName = (window.location.pathname.split('/').pop() || '');
+    if (currentName === (encodeURIComponent(screenId) + '.html') ||
+        currentName === (screenId + '.html')) {
+      return;
+    }
+    var now = Date.now();
+    if (_aivicNavLastTarget === targetPath && (now - _aivicNavLastTime) < 100) {
+      console.warn('[aivic] showScreen 連続呼び出し検知。 無限ループ防止のため抑制:', screenId);
+      return;
+    }
+    if (!_aivicReady) {
+      console.warn('[aivic] DOMContentLoaded 前の showScreen 呼び出し。 抑制:', screenId);
+      return;
+    }
+    _aivicNavLastTime = now;
+    _aivicNavLastTarget = targetPath;
+    window.location.href = targetPath;
+  };
+
+  function seedAllIfEmpty() {
+    if (!API_URL) return Promise.resolve();
+    return Promise.all(TABLE_DEFS.map(function(t, i) {
+      var preset = PRESET_SEED[t.tableName];
+      if (!Array.isArray(preset) || preset.length === 0) return Promise.resolve();
+      return window.aivicApi.list(i).then(function(existing) {
+        if (existing && existing.length > 0) return;
+        return Promise.all(preset.map(function(row) { return window.aivicApi.save(i, row); }));
+      }).catch(function() {});
+    }));
+  }
+
+  // ── 初期表示: このページ専用の panel に initFn を実行 ──
+  document.addEventListener("DOMContentLoaded", function() {
+    setTimeout(function() { _aivicReady = true; }, 1500);
+    var pageScreenId = window.AIVIC_PAGE_SCREEN_ID;
+    if (!pageScreenId) return;
+
+    // AI シェルが SPA 用の初期表示処理を持っていても、マルチページでは
+    // このファイルに割り当てられた画面だけを表示する。
+    document.querySelectorAll('[data-aivic-panel]').forEach(function(panel) {
+      var isCurrent = panel.getAttribute('data-aivic-panel') === pageScreenId;
+      panel.style.display = isCurrent ? 'block' : 'none';
+    });
+
+    document.querySelectorAll('[data-aivic-nav]').forEach(function(btn) {
+      var isActive = btn.getAttribute("data-aivic-nav") === pageScreenId;
+      btn.classList.toggle("aivic-active", isActive);
+      btn.setAttribute("aria-current", isActive ? "page" : "false");
+    });
+
+    var container = document.querySelector('[data-aivic-panel="' + pageScreenId + '"]');
+    if (!container) return;
+
+    // content 要素の hidden 強制除去 ( 2026-05-24 Playwright 大量 fail 対応 )
+    var isModalLike = function(el) {
+      if (!el || !el.classList) return false;
+      var cn = String(el.className || "");
+      if (/\bmodal\b|\bdialog\b|\boverlay\b|\bpopup\b|\bdropdown\b|\btooltip\b/i.test(cn)) return true;
+      var role = el.getAttribute && el.getAttribute("role");
+      if (role === "dialog" || role === "alertdialog" || role === "tooltip" || role === "menu") return true;
+      if (el.hasAttribute && (el.hasAttribute("data-modal") || el.hasAttribute("data-dropdown") || el.hasAttribute("data-popup") || el.hasAttribute("data-aivic-overlay"))) return true;
+      // 【2026-06-25】 class/role が無くても inline で画面を覆う overlay ( position:fixed ) は modal 扱いにして、
+      //  content 強制可視化が誤ってダイアログをロード時に表示してしまわないようにする。
+      if (el.style && el.style.position === "fixed") return true;
+      return false;
+    };
+    var unhideContentElements = function(root) {
+      var all = root.querySelectorAll('.hidden, [hidden], [style*="display:none"], [style*="display: none"]');
+      for (var k = 0; k < all.length; k++) {
+        var el = all[k];
+        if (isModalLike(el)) continue;
+        var p = el.parentElement;
+        var insideModal = false;
+        while (p && p !== root) {
+          if (isModalLike(p)) { insideModal = true; break; }
+          p = p.parentElement;
+        }
+        if (insideModal) continue;
+        el.classList.remove('hidden');
+        el.removeAttribute('hidden');
+        if (el.style && el.style.display === 'none') el.style.display = '';
+      }
+    };
+    try { unhideContentElements(container); } catch (e) { console.warn('[aivic] unhideContent failed:', e); }
+
+    var initJsSource = window.AIVIC_PAGE_INIT_JS;
+    if (!initJsSource) {
+      seedAllIfEmpty();
+      return;
+    }
+    var initFn = null;
+    try {
+      initFn = (new Function("return (" + initJsSource + ")"))();
+    } catch (e) {
+      console.error("[aivic] initJs compile error:", pageScreenId, e);
+      return;
+    }
+    if (typeof initFn !== "function") return;
+
+    seedAllIfEmpty().then(function() {
+      return Promise.all(TABLE_DEFS.map(function(t, i) {
+        return window.aivicApi.list(i)
+          .then(function(records) { return Object.assign({}, t, { records: records }); })
+          .catch(function() { return Object.assign({}, t, { records: [] }); });
+      }));
+    }).then(function(tables) {
+      try { initFn(container, API_URL, tables); } catch (e) { console.error("[aivic] initFn error:", pageScreenId, e); }
+      _aivicReady = true;
+    });
+  });
+
+  // 【2026-06-27 強化・必ず閉じられる保証】 モーダル/ダイアログを確実に閉じる安全網。
+  //  旧版は Esc のみ + セレクタ .overlay が class="modal-overlay" にマッチせず ( クラストークンが別 )
+  //  閉じられなかった ( ユーザー報告 2026-06-27: ダイアログが閉じない ) 。 ① Esc ② オーバーレイ背景クリック
+  //  ③ 閉じる系ボタン の 3 経路で閉じる。 セレクタは複合クラスも拾うよう [class*="overlay"] を含む。
+  //  閉じ方は「開クラス ( active/open/show 等 ) があれば外す ( 再オープン可 ) 、 無ければ inline display:none」。
+  //  modal-header 等の sub-part を誤って隠さないため [class*="modal"] は使わない。
+  var AIVIC_OVERLAY_SELECTOR = '[class*="overlay"],[data-aivic-overlay],[data-modal],[role="dialog"],[role="alertdialog"]';
+  var aivicCloseOverlay = function(el) {
+    if (!el || !el.classList) return;
+    var openClasses = ["active", "open", "show", "visible", "is-open", "is-active", "show-modal"];
+    var removed = false;
+    for (var c = 0; c < openClasses.length; c++) {
+      if (el.classList.contains(openClasses[c])) { el.classList.remove(openClasses[c]); removed = true; }
+    }
+    if (!removed && el.style) el.style.display = "none";
+  };
+  document.addEventListener("keydown", function(e) {
+    if (e.key !== "Escape" && e.keyCode !== 27) return;
+    var ov = document.querySelectorAll(AIVIC_OVERLAY_SELECTOR);
+    for (var i = 0; i < ov.length; i++) aivicCloseOverlay(ov[i]);
+  });
+  document.addEventListener("click", function(e) {
+    var t = e.target;
+    if (!t) return;
+    if (t.closest) {
+      var closer = t.closest('.modal-close,[data-modal-close],[data-close],[data-dismiss]');
+      if (closer) {
+        var oc = closer.closest(AIVIC_OVERLAY_SELECTOR);
+        if (oc) { aivicCloseOverlay(oc); return; }
+      }
+    }
+    // 背景 ( オーバーレイ要素そのもの ) を直接クリックした時のみ閉じる ( モーダル本体クリックでは閉じない ) 。
+    if (t.matches && t.matches(AIVIC_OVERLAY_SELECTOR) && t === e.target) {
+      aivicCloseOverlay(t);
+    }
+  });
+  // 【2026-06-28 強化・ロード時に必ず閉じる】 生成 AI が overlay を初期 display:none にし忘れた場合でも、
+  //  ロード直後にダイアログが画面を覆って操作不能になる事故 ( ユーザー報告 2026-06-28: ダイアログが常に表示され
+  //  閉じられない ) を防ぐ。 認識可能な overlay/dialog セレクタに該当する要素はロード時に必ず閉じる
+  //  ( 開クラス除去 or display:none ) 。 真にロード時表示すべき業務コンテンツは overlay セレクタに該当しないため
+  //  影響しない ( パネルコンテナは data-aivic-panel で別管理 ) 。
+  var aivicHideOverlaysOnLoad = function() {
+    var ov = document.querySelectorAll(AIVIC_OVERLAY_SELECTOR);
+    for (var i = 0; i < ov.length; i++) aivicCloseOverlay(ov[i]);
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", aivicHideOverlaysOnLoad);
+  } else {
+    aivicHideOverlaysOnLoad();
+  }
+})();
+
+</script>
+</body>
+</html>

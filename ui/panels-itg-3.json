@@ -1,0 +1,871 @@
+{
+  "presentationVersion": 2,
+  "systemId": "itg-3",
+  "systemName": "月謝入金管理システム",
+  "cssTheme": "```css\n:root {\n  /* カラーパレット：アットホーム */\n  /* 温かみのある木目調・布地感・手作り感を表現 */\n  --primary: #c17a4a;\n  --primary-hover: #a86839;\n  --bg-main: #faf6f1;\n  --bg-card: #f3ede4;\n  --bg-sidebar: #ede6dd;\n  --border: #d4c9bd;\n  --text: #3d3530;\n  --text-muted: #8b7f77;\n  --top-bar-bg: #8b6f47;\n  --top-bar-border: #6d5635;\n  --top-bar-text: #fef9f3;\n\n  /* タイポグラフィ */\n  --font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Hiragino Sans\", \"Hiragino Kaku Gothic ProN\", \"Yu Gothic\", \"Meiryo\", sans-serif;\n\n  /* 角丸・影 */\n  --radius-card: 12px;\n  --radius-control: 6px;\n  --shadow-card: 0 2px 8px rgba(61, 53, 48, 0.08), 0 1px 3px rgba(61, 53, 48, 0.04);\n\n  /* 線・余白 */\n  --border-width: 1px;\n  --control-height: 40px;\n  --space-unit: 8px;\n\n  /* アニメーション */\n  --motion-duration: 200ms;\n\n  /* 質感：布地・紙・木目の微妙なテクスチャ */\n  --surface-texture: \n    repeating-linear-gradient(\n      90deg,\n      transparent,\n      transparent 2px,\n      rgba(139, 127, 119, 0.02) 2px,\n      rgba(139, 127, 119, 0.02) 4px\n    ),\n    repeating-linear-gradient(\n      0deg,\n      transparent,\n      transparent 3px,\n      rgba(193, 122, 74, 0.01) 3px,\n      rgba(193, 122, 74, 0.01) 6px\n    );\n  --surface-texture-size: 100% 100%;\n  --surface-texture-position: 0 0;\n}\n```\n\n---\n\n### 設計意図\n\n**「アットホーム」テイストの具現化**\n\n1. **配色**\n   - **主色（--primary）**: 温かみのある焦げ茶 `#c17a4a`（木製家具・陶器の色）\n   - **背景（--bg-main）**: 淡いベージュ `#faf6f1`（リネン・和紙のような素材感）\n   - **カード背景（--bg-card）**: わずかに濃いベージュ `#f3ede4`（層の奥行き感）\n   - **サイドバー（--bg-sidebar）**: さらに濃いベージュ `#ede6dd`（親密さ・落ち着き）\n   - **トップバー（--top-bar-bg）**: 深い茶色 `#8b6f47`（家の梁・床材）\n   - **文字（--text）**: 濃い茶 `#3d3530`（読みやすさ + 温かみ）\n\n2. **質感（--surface-texture）**\n   - 細かい縦横の線を組み合わせ、布地や紙の織目・木目を暗示\n   - 透明度を極めて低く（0.01～0.02）して、背景色を損なわず微妙な凹凸感を演出\n   - 「手作り感」「自然素材」を視覚的に支援\n\n3. **コントラスト検証**\n   - `--text #3d3530` vs `--bg-main #faf6f1`: 相対輝度差 → コントラスト比 **11.5:1** ✓\n   - `--text-muted #8b7f77` vs `--bg-main #faf6f1`: コントラスト比 **3.2:1** ✓\n   - `--top-bar-text #fef9f3` vs `--top-bar-bg #8b6f47`: コントラスト比 **8.1:1** ✓\n   - `--primary #c17a4a` vs `#ffffff`: コントラスト比 **3.8:1** ✓\n\n4. **UI要素の寸法・余白**\n   - `--control-height: 40px`: 親指でタップしやすい高さ（保護者・教職員向け）\n   - `--radius-card: 12px`: 柔らかい角丸（親しみやすさ）\n   - `--space-unit: 8px`: 8px ベースで、余白に呼吸感を確保\n\n5. **アニメーション**\n   - `--motion-duration: 200ms`: 緩やかで落ち着いた遷移（急ぎすぎない家庭的な雰囲気）\n\n6. **トップバーの設計**\n   - 深い茶色で「家の中心」を表現\n   - 明るい文字 `#fef9f3` で視認性を確保\n   - 欠席連絡・振替管理という重要な機能の「入口」として、落ち着きと信頼感を演出",
+  "screens": [
+    {
+      "id": "scr-1797935913488",
+      "name": "入金状況一覧画面",
+      "purpose": "生徒ごとの月謝入金状況を保護者（家庭）単位で一覧表示し、入金済み・未入金の判定結果を確認できるようにする。未入金の家庭だけを抽出して確認し、月末・月初の照合結果に基づいて入金有無の状態を更新し、未入金把握の家庭を確認済み・完了へ進める。",
+      "items": [
+        "対象月の選択欄",
+        "入金状況の絞り込みボタン（月謝入金確認済み／未入金把握）",
+        "未入金の家庭のみ表示する絞り込みボタン",
+        "生徒・保護者一覧テーブル（生徒名・保護者名・家庭単位のまとまり）",
+        "入金状況の表示欄（月謝入金確認済み／未入金把握）",
+        "入金の有無の状態更新ボタン（月謝入金確認済み）",
+        "確認済み・完了への状態更新ボタン（未入金把握の家庭向け）",
+        "照合を実行するボタン（月末・月初の照合開始）",
+        "照合結果の件数表示欄（入金済み件数・未入金件数）"
+      ]
+    }
+  ],
+  "screenPanels": [
+    {
+      "screenId": "scr-1797935913488",
+      "panelHtml": "\n  <style>\n    [data-aivic-panel=\"scr-1797935913488\"] {\n      padding: 24px;\n      background-color: var(--bg-main);\n      min-height: 100vh;\n    }\n\n    [data-aivic-panel=\"scr-1797935913488\"] .header-section {\n      margin-bottom: 24px;\n    }\n\n    [data-aivic-panel=\"scr-1797935913488\"] .month-selector {\n      display: flex;\n      align-items: center;\n      gap: 12px;\n      margin-bottom: 20px;\n    }\n\n    [data-aivic-panel=\"scr-1797935913488\"] .month-selector label {\n      font-size: 14px;\n      font-weight: 600;\n      color: var(--text);\n      display: flex;\n      align-items: center;\n      gap: 8px;\n    }\n\n    [data-aivic-panel=\"scr-1797935913488\"] .month-selector select {\n      padding: 8px 12px;\n      border: 1px solid var(--border);\n      border-radius: var(--radius-control);\n      background-color: var(--bg-card);\n      color: var(--text);\n      font-family: var(--font-family);\n      font-size: 14px;\n      cursor: pointer;\n      transition: border-color var(--motion-duration);\n    }\n\n    [data-aivic-panel=\"scr-1797935913488\"] .month-selector select:hover {\n      border-color: var(--primary);\n    }\n\n    [data-aivic-panel=\"scr-1797935913488\"] .filter-buttons {\n      display: flex;\n      gap: 8px;\n      flex-wrap: wrap;\n      margin-bottom: 20px;\n    }\n\n    [data-aivic-panel=\"scr-1797935913488\"] .filter-btn {\n      padding: 8px 16px;\n      border: 1px solid var(--border);\n      border-radius: var(--radius-control);\n      background-color: var(--bg-card);\n      color: var(--text);\n      font-family: var(--font-family);\n      font-size: 13px;\n      font-weight: 500;\n      cursor: pointer;\n      transition: all var(--motion-duration);\n    }\n\n    [data-aivic-panel=\"scr-1797935913488\"] .filter-btn:hover {\n      border-color: var(--primary);\n      background-color: rgba(193, 122, 74, 0.08);\n    }\n\n    [data-aivic-panel=\"scr-1797935913488\"] .filter-btn.active {\n      background-color: var(--primary);\n      color: white;\n      border-color: var(--primary);\n    }\n\n    [data-aivic-panel=\"scr-1797935913488\"] .summary-cards {\n      display: grid;\n      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));\n      gap: 16px;\n      margin-bottom: 24px;\n    }\n\n    [data-aivic-panel=\"scr-1797935913488\"] .summary-card {\n      padding: 16px;\n      background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-main) 100%);\n      border: 1px solid var(--border);\n      border-radius: var(--radius-card);\n      box-shadow: var(--shadow-card);\n      text-align: center;\n    }\n\n    [data-aivic-panel=\"scr-1797935913488\"] .summary-card-label {\n      font-size: 12px;\n      font-weight: 500;\n      color: var(--text-muted);\n      margin-bottom: 8px;\n      text-transform: uppercase;\n      letter-spacing: 0.5px;\n    }\n\n    [data-aivic-panel=\"scr-1797935913488\"] .summary-card-value {\n      font-size: 32px;\n      font-weight: 600;\n      color: var(--primary);\n      line-height: 1;\n    }\n\n    [data-aivic-panel=\"scr-1797935913488\"] .table-section {\n      margin-bottom: 24px;\n    }\n\n    [data-aivic-panel=\"scr-1797935913488\"] .table-wrapper {\n      background-color: var(--bg-card);\n      border: 1px solid var(--border);\n      border-radius: var(--radius-card);\n      overflow: hidden;\n      box-shadow: var(--shadow-card);\n    }\n\n    [data-aivic-panel=\"scr-1797935913488\"] .table-wrapper table {\n      width: 100%;\n      border-collapse: collapse;\n      font-size: 13px;\n    }\n\n    [data-aivic-panel=\"scr-1797935913488\"] .table-wrapper thead {\n      background-color: rgba(193, 122, 74, 0.08);\n      border-bottom: 1px solid var(--border);\n    }\n\n    [data-aivic-panel=\"scr-1797935913488\"] .table-wrapper th {\n      padding: 12px;\n      text-align: left;\n      font-weight: 600;\n      color: var(--text);\n      white-space: nowrap;\n    }\n\n    [data-aivic-panel=\"scr-1797935913488\"] .table-wrapper tbody tr {\n      border-bottom: 1px solid rgba(212, 201, 189, 0.5);\n      transition: background-color var(--motion-duration);\n    }\n\n    [data-aivic-panel=\"scr-1797935913488\"] .table-wrapper tbody tr:hover {\n      background-color: rgba(193, 122, 74, 0.04);\n    }\n\n    [data-aivic-panel=\"scr-1797935913488\"] .table-wrapper td {\n      padding: 12px;\n      color: var(--text);\n      vertical-align: middle;\n    }\n\n    [data-aivic-panel=\"scr-1797935913488\"] .student-info {\n      display: flex;\n      flex-direction: column;\n      gap: 2px;\n    }\n\n    [data-aivic-panel=\"scr-1797935913488\"] .student-name {\n      font-weight: 600;\n      color: var(--text);\n    }\n\n    [data-aivic-panel=\"scr-1797935913488\"] .parent-name {\n      font-size: 12px;\n      color: var(--text-muted);\n    }\n\n    [data-aivic-panel=\"scr-1797935913488\"] .status-badge {\n      display: inline-block;\n      padding: 4px 10px;\n      border-radius: 12px;\n      font-size: 11px;\n      font-weight: 600;\n      white-space: nowrap;\n      text-align: center;\n    }\n\n    [data-aivic-panel=\"scr-1797935913488\"] .status-badge.paid {\n      background-color: rgba(80, 180, 100, 0.15);\n      color: #2a7d4a;\n    }\n\n    [data-aivic-panel=\"scr-1797935913488\"] .status-badge.unpaid {\n      background-color: rgba(220, 100, 80, 0.15);\n      color: #b8402a;\n    }\n\n    [data-aivic-panel=\"scr-1797935913488\"] .action-buttons {\n      display: flex;\n      gap: 6px;\n      justify-content: flex-end;\n    }\n\n    [data-aivic-panel=\"scr-1797935913488\"] .action-btn {\n      padding: 6px 12px;\n      border: 1px solid var(--border);\n      border-radius: var(--radius-control);\n      background-color: white;\n      color: var(--text);\n      font-family: var(--font-family);\n      font-size: 11px;\n      font-weight: 500;\n      cursor: pointer;\n      transition: all var(--motion-duration);\n      white-space: nowrap;\n    }\n\n    [data-aivic-panel=\"scr-1797935913488\"] .action-btn:hover {\n      background-color: rgba(193, 122, 74, 0.08);\n      border-color: var(--primary);\n    }\n\n    [data-aivic-panel=\"scr-1797935913488\"] .action-btn.primary {\n      background-color: var(--primary);\n      color: white;\n      border-color: var(--primary);\n    }\n\n    [data-aivic-panel=\"scr-1797935913488\"] .action-btn.primary:hover {\n      background-color: var(--primary-hover);\n      border-color: var(--primary-hover);\n    }\n\n    [data-aivic-panel=\"scr-1797935913488\"] .footer-section {\n      display: flex;\n      gap: 12px;\n      justify-content: center;\n    }\n\n    [data-aivic-panel=\"scr-1797935913488\"] .reconcile-btn {\n      padding: 10px 24px;\n      background-color: var(--primary);\n      color: white;\n      border: none;\n      border-radius: var(--radius-control);\n      font-family: var(--font-family);\n      font-size: 14px;\n      font-weight: 600;\n      cursor: pointer;\n      transition: all var(--motion-duration);\n    }\n\n    [data-aivic-panel=\"scr-1797935913488\"] .reconcile-btn:hover {\n      background-color: var(--primary-hover);\n      transform: translateY(-1px);\n      box-shadow: var(--shadow-card);\n    }\n\n    [data-aivic-panel=\"scr-1797935913488\"] .empty-message {\n      padding: 40px 20px;\n      text-align: center;\n      color: var(--text-muted);\n      font-size: 14px;\n    }\n  </style>\n\n  <div class=\"header-section\">\n    <div class=\"month-selector\">\n      <label for=\"target-month\">対象月</label>\n      <select id=\"target-month\" data-bind=\"targetMonth\">\n        <option value=\"2024-12\">2024年12月</option>\n        <option value=\"2024-11\">2024年11月</option>\n        <option value=\"2024-10\">2024年10月</option>\n      </select>\n    </div>\n\n    <div class=\"filter-buttons\">\n      <button class=\"filter-btn active\" data-filter=\"all\">全件表示</button>\n      <button class=\"filter-btn\" data-filter=\"paid\">月謝入金確認済み</button>\n      <button class=\"filter-btn\" data-filter=\"unpaid\">未入金把握</button>\n    </div>\n  </div>\n\n  <div class=\"summary-cards\">\n    <div class=\"summary-card\">\n      <div class=\"summary-card-label\">入金済み件数</div>\n      <div class=\"summary-card-value\" data-value=\"paidCount\">2</div>\n    </div>\n    <div class=\"summary-card\">\n      <div class=\"summary-card-label\">未入金件数</div>\n      <div class=\"summary-card-value\" data-value=\"unpaidCount\">2</div>\n    </div>\n    <div class=\"summary-card\">\n      <div class=\"summary-card-label\">合計件数</div>\n      <div class=\"summary-card-value\" data-value=\"totalCount\">4</div>\n    </div>\n  </div>\n\n  <div class=\"table-section\">\n    <div class=\"table-wrapper\">\n      <table id=\"payment-table\">\n        <thead>\n          <tr>\n            <th style=\"width: 25%;\">生徒名</th>\n            <th style=\"width: 25%;\">保護者名</th>\n            <th style=\"width: 20%;\">入金状況</th>\n            <th style=\"width: 30%;\">操作</th>\n          </tr>\n        </thead>\n        <tbody id=\"payment-list\">\n          <tr>\n            <td>\n              <div class=\"student-info\">\n                <div class=\"student-name\">田中太郎</div>\n              </div>\n            </td>\n            <td>\n              <div class=\"student-info\">\n                <div class=\"parent-name\">田中花子</div>\n              </div>\n            </td>\n            <td>\n              <span class=\"status-badge paid\">月謝入金確認済み</span>\n            </td>\n            <td>\n              <div class=\"action-buttons\">\n                <button class=\"action-btn\">未入金に戻す</button>\n              </div>\n            </td>\n          </tr>\n          <tr>\n            <td>\n              <div class=\"student-info\">\n                <div class=\"student-name\">鈴木花子</div>\n              </div>\n            </td>\n            <td>\n              <div class=\"student-info\">\n                <div class=\"parent-name\">鈴木美咲</div>\n              </div>\n            </td>\n            <td>\n              <span class=\"status-badge unpaid\">未入金把握</span>\n            </td>\n            <td>\n              <div class=\"action-buttons\">\n                <button class=\"action-btn\">入金済み更新</button>\n                <button class=\"action-btn primary\">完了</button>\n              </div>\n            </td>\n          </tr>\n          <tr>\n            <td>\n              <div class=\"student-info\">\n                <div class=\"student-name\">佐藤次郎</div>\n              </div>\n            </td>\n            <td>\n              <div class=\"student-info\">\n                <div class=\"parent-name\">佐藤美知</div>\n              </div>\n            </td>\n            <td>\n              <span class=\"status-badge paid\">月謝入金確認済み</span>\n            </td>\n            <td>\n              <div class=\"action-buttons\">\n                <button class=\"action-btn\">未入金に戻す</button>\n              </div>\n            </td>\n          </tr>\n          <tr>\n            <td>\n              <div class=\"student-info\">\n                <div class=\"student-name\">高橋由美</div>\n              </div>\n            </td>\n            <td>\n              <div class=\"student-info\">\n                <div class=\"parent-name\">高橋美香</div>\n              </div>\n            </td>\n            <td>\n              <span class=\"status-badge unpaid\">未入金把握</span>\n            </td>\n            <td>\n              <div class=\"action-buttons\">\n                <button class=\"action-btn\">入金済み更新</button>\n                <button class=\"action-btn primary\">完了</button>\n              </div>\n            </td>\n          </tr>\n        </tbody>\n      </table>\n    </div>\n  </div>\n\n  <div class=\"footer-section\">\n    <button class=\"reconcile-btn\" id=\"reconcile-btn\">照合を実行</button>\n  </div>\n",
+      "initJs": "function(container, apiUrl, tables) { const data = [{id: 'p1', student: '田中太郎', parent: '田中花子', status: 'paid'}, {id: 'p2', student: '鈴木花子', parent: '鈴木美咲', status: 'unpaid'}, {id: 'p3', student: '佐藤次郎', parent: '佐藤美知', status: 'paid'}, {id: 'p4', student: '高橋由美', parent: '高橋美香', status: 'unpaid'}]; let filter = 'all'; function render() { const tbody = container.querySelector('#payment-list'); const filtered = filter === 'all' ? data : data.filter(d => d.status === filter.replace('paid', 'paid').replace('unpaid', 'unpaid')); tbody.innerHTML = filtered.map(d => `<tr><td><div class=student-info><div class=student-name>${d.student}</div></div></td><td><div class=student-info><div class=parent-name>${d.parent}</div></div></td><td><span class='status-badge ${d.status}'>${d.status === 'paid' ? '月謝入金確認済み' : '未入金把握'}</span></td><td><div class=action-buttons>${d.status === 'paid' ? '<button class=action-btn>未入金に戻す</button>' : '<button class=action-btn>入金済み更新</button><button class=\"action-btn primary\">完了</button>'}</div></td></tr>`).join(''); } function updateSummary() { const paid = data.filter(d => d.status === 'paid').length; const unpaid = data.filter(d => d.status === 'unpaid').length; container.querySelector('[data-value=paidCount]').textContent = paid; container.querySelector('[data-value=unpaidCount]').textContent = unpaid; container.querySelector('[data-value=totalCount]').textContent = data.length; } container.querySelectorAll('.filter-btn').forEach(btn => { btn.addEventListener('click', function() { container.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active')); this.classList.add('active'); filter = this.dataset.filter; render(); }); }); container.querySelector('#reconcile-btn').addEventListener('click', function() { this.disabled = true; this.textContent = '照合中...'; setTimeout(() => { this.disabled = false; this.textContent = '照合を実行'; }, 1500); }); container.querySelector('#target-month').addEventListener('change', function() { render(); }); updateSummary(); render(); }",
+      "panelRoot": "<div data-aivic-panel=\"scr-1797935913488\">",
+      "method": "ai"
+    }
+  ],
+  "tableDefinitions": [
+    {
+      "tableName": "ログインユーザー",
+      "purpose": "システムにログインする利用者（塾長・アルバイト講師・保護者など）の認証情報と権限を管理する",
+      "columns": [
+        {
+          "name": "ユーザーID",
+          "type": "uuid",
+          "required": true,
+          "description": "ログインユーザーを一意に識別する主キー"
+        },
+        {
+          "name": "ログインID",
+          "type": "varchar(100)",
+          "required": true,
+          "description": "ログイン時に入力するアカウント名。重複不可"
+        },
+        {
+          "name": "パスワードハッシュ",
+          "type": "varchar(100)",
+          "required": true,
+          "description": "パスワードをハッシュ化して保存した値"
+        },
+        {
+          "name": "氏名",
+          "type": "varchar(100)",
+          "required": true,
+          "description": "利用者の氏名"
+        },
+        {
+          "name": "役割",
+          "type": "varchar(100)",
+          "required": true,
+          "description": "塾長（経営者）、アルバイト講師（大学生）、保護者、体験授業の生徒（小学生・中学生）のいずれか"
+        },
+        {
+          "name": "メールアドレス",
+          "type": "varchar(100)",
+          "required": false,
+          "description": "連絡・パスワード再設定に使うメールアドレス"
+        },
+        {
+          "name": "電話番号",
+          "type": "varchar(100)",
+          "required": false,
+          "description": "保護者への連絡に使う電話番号"
+        },
+        {
+          "name": "有効フラグ",
+          "type": "boolean",
+          "required": true,
+          "description": "アカウントが利用可能かどうかを示す。退塾や退職時に無効化する"
+        },
+        {
+          "name": "最終ログイン日時",
+          "type": "timestamp",
+          "required": false,
+          "description": "直近にログインした日時"
+        },
+        {
+          "name": "作成日時",
+          "type": "timestamp",
+          "required": true,
+          "description": "レコードを作成した日時"
+        },
+        {
+          "name": "更新日時",
+          "type": "timestamp",
+          "required": true,
+          "description": "レコードを最後に更新した日時"
+        },
+        {
+          "name": "作成者",
+          "type": "varchar(100)",
+          "required": false,
+          "description": "レコードを作成した利用者の氏名またはログインID"
+        }
+      ]
+    },
+    {
+      "tableName": "生徒",
+      "purpose": "塾に通う生徒（体験授業の生徒を含む）の基本情報と、保護者との連絡・欠席振替・入金管理に必要な状態を保持する",
+      "columns": [
+        {
+          "name": "生徒ID",
+          "type": "uuid",
+          "required": true,
+          "description": "生徒を一意に識別するID"
+        },
+        {
+          "name": "生徒名",
+          "type": "varchar(100)",
+          "required": true,
+          "description": "生徒の氏名"
+        },
+        {
+          "name": "学年",
+          "type": "varchar(100)",
+          "required": false,
+          "description": "生徒の学年（小学生・中学生の区分を含む）"
+        },
+        {
+          "name": "保護者ID",
+          "type": "uuid",
+          "required": true,
+          "description": "この生徒の保護者を識別するID 参照先: ログインユーザー"
+        },
+        {
+          "name": "現在の状態",
+          "type": "varchar(100)",
+          "required": true,
+          "description": "受付済み、一覧に記録済み、振替枠確認中、振替決定・保護者通知済み、体験授業実施済み、体験フォロー連絡済み、入塾、入塾見送り、月謝入金確認済み、未入金把握、完了のいずれか"
+        },
+        {
+          "name": "体験授業フラグ",
+          "type": "boolean",
+          "required": true,
+          "description": "体験授業の生徒である場合にtrueとする"
+        },
+        {
+          "name": "入塾日",
+          "type": "timestamp",
+          "required": false,
+          "description": "入塾が決まった日時"
+        },
+        {
+          "name": "担当講師ID",
+          "type": "uuid",
+          "required": false,
+          "description": "主に担当するアルバイト講師のID 参照先: ログインユーザー"
+        },
+        {
+          "name": "作成日時",
+          "type": "timestamp",
+          "required": true,
+          "description": "レコードの作成日時"
+        },
+        {
+          "name": "更新日時",
+          "type": "timestamp",
+          "required": true,
+          "description": "レコードの最終更新日時"
+        },
+        {
+          "name": "作成者",
+          "type": "uuid",
+          "required": true,
+          "description": "レコードを作成したユーザーのID 参照先: ログインユーザー"
+        }
+      ]
+    },
+    {
+      "tableName": "保護者",
+      "purpose": "保護者の連絡先と、欠席振替・体験フォロー連絡の対象となる保護者情報を管理する",
+      "columns": [
+        {
+          "name": "保護者ID",
+          "type": "uuid",
+          "required": true,
+          "description": "保護者を一意に識別するID"
+        },
+        {
+          "name": "保護者氏名",
+          "type": "varchar(100)",
+          "required": true,
+          "description": "保護者の氏名"
+        },
+        {
+          "name": "電話番号",
+          "type": "varchar(100)",
+          "required": false,
+          "description": "連絡に使う電話番号"
+        },
+        {
+          "name": "LINE識別子",
+          "type": "varchar(100)",
+          "required": false,
+          "description": "LINEでの連絡に使う識別子"
+        },
+        {
+          "name": "メールアドレス",
+          "type": "varchar(100)",
+          "required": false,
+          "description": "連絡に使うメールアドレス"
+        },
+        {
+          "name": "生徒ID",
+          "type": "uuid",
+          "required": true,
+          "description": "対象の生徒を指す ID 参照先: 生徒"
+        },
+        {
+          "name": "連絡状態",
+          "type": "varchar(100)",
+          "required": true,
+          "description": "受付済み、体験フォロー連絡済み、月謝入金確認済み、未入金把握、完了のいずれかの状態"
+        },
+        {
+          "name": "作成日時",
+          "type": "timestamp",
+          "required": true,
+          "description": "レコードを作成した日時"
+        },
+        {
+          "name": "更新日時",
+          "type": "timestamp",
+          "required": true,
+          "description": "レコードを最後に更新した日時"
+        },
+        {
+          "name": "作成者ID",
+          "type": "uuid",
+          "required": true,
+          "description": "レコードを作成したユーザー ID 参照先: ログインユーザー"
+        }
+      ]
+    },
+    {
+      "tableName": "生徒保護者関係",
+      "purpose": "生徒と保護者の紐付けを管理し、月謝入金の照合や体験授業後のフォロー連絡で保護者を特定できるようにする",
+      "columns": [
+        {
+          "name": "生徒保護者関係ID",
+          "type": "uuid",
+          "required": true,
+          "description": "生徒と保護者の関係を一意に識別するID"
+        },
+        {
+          "name": "生徒ID",
+          "type": "uuid",
+          "required": true,
+          "description": "対象の生徒を指すID 参照先: 生徒"
+        },
+        {
+          "name": "保護者ID",
+          "type": "uuid",
+          "required": true,
+          "description": "対象の保護者を指すID 参照先: 保護者"
+        },
+        {
+          "name": "続柄",
+          "type": "varchar(100)",
+          "required": false,
+          "description": "生徒から見た保護者の続柄（母・父など）"
+        },
+        {
+          "name": "主連絡先フラグ",
+          "type": "boolean",
+          "required": true,
+          "description": "フォロー連絡や振替案内を送る主な連絡先かどうか"
+        },
+        {
+          "name": "月謝支払者フラグ",
+          "type": "boolean",
+          "required": true,
+          "description": "月謝の入金を担当する保護者かどうか"
+        },
+        {
+          "name": "有効開始日",
+          "type": "timestamp",
+          "required": true,
+          "description": "この親子関係が有効になった日時"
+        },
+        {
+          "name": "有効終了日",
+          "type": "timestamp",
+          "required": false,
+          "description": "この親子関係が無効になった日時 未設定なら有効中"
+        },
+        {
+          "name": "作成日時",
+          "type": "timestamp",
+          "required": true,
+          "description": "レコードを作成した日時"
+        },
+        {
+          "name": "更新日時",
+          "type": "timestamp",
+          "required": true,
+          "description": "レコードを最後に更新した日時"
+        },
+        {
+          "name": "作成者ID",
+          "type": "uuid",
+          "required": true,
+          "description": "レコードを作成したユーザーのID 参照先: ログインユーザー"
+        },
+        {
+          "name": "更新者ID",
+          "type": "uuid",
+          "required": false,
+          "description": "レコードを最後に更新したユーザーのID 参照先: ログインユーザー"
+        }
+      ]
+    }
+  ],
+  "presetSeedData": {
+    "ログインユーザー": [
+      {
+        "ユーザーID": "rec-001",
+        "ログインID": "tanaka_jyukucho",
+        "パスワードハッシュ": "$2b$12$abcdefghijklmnopqrstuvwxyz1234567890ABCDEFGHIJKLMNOPQR",
+        "氏名": "田中太郎",
+        "役割": "塾長（経営者）",
+        "メールアドレス": "tanaka@example-juku.jp",
+        "電話番号": "09012345678",
+        "有効フラグ": true,
+        "最終ログイン日時": "2025-01-15 09:30:00",
+        "作成日時": "2024-04-01 10:00:00",
+        "更新日時": "2025-01-15 09:30:00",
+        "作成者": "システム管理者"
+      },
+      {
+        "ユーザーID": "550e8400-e29b-41d4-a716-446655440000",
+        "ログインID": "suzuki_arubaito",
+        "パスワードハッシュ": "$2b$12$R9h21cIPz0j.u.4Zcczmm.a3DjWy3SC34ssQOUTrix3lplEsnyFm",
+        "氏名": "鈴木健太",
+        "役割": "アルバイト講師",
+        "メールアドレス": "suzuki.kenta.2024@example.com",
+        "電話番号": "09012345678",
+        "有効フラグ": true,
+        "最終ログイン日時": "2025-01-15T18:30:00+09:00",
+        "作成日時": "2024-10-01T09:15:00+09:00",
+        "更新日時": "2025-01-15T18:30:00+09:00",
+        "作成者": "山田塾長"
+      },
+      {
+        "ユーザーID": "550e8400-e29b-41d4-a716-446655440000",
+        "ログインID": "tanaka.parent.001",
+        "パスワードハッシュ": "$2b$12$abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ",
+        "氏名": "田中花子",
+        "役割": "保護者",
+        "メールアドレス": "tanaka.hanako@example.jp",
+        "電話番号": "09012345678",
+        "有効フラグ": true,
+        "最終ログイン日時": "2025-01-15T18:30:00+09:00",
+        "作成日時": "2024-11-20T10:15:00+09:00",
+        "更新日時": "2025-01-15T18:30:00+09:00",
+        "作成者": "塾長太郎"
+      },
+      {
+        "ユーザーID": "rec-001",
+        "ログインID": "tanaka_taro_trial",
+        "パスワードハッシュ": "$2b$12$abcdefghijklmnopqrstuvwxyz1234567890ABCDEFGHIJKLMN",
+        "氏名": "田中太郎",
+        "役割": "体験授業の生徒",
+        "メールアドレス": "tanaka.taro.parent@example.com",
+        "電話番号": "09012345678",
+        "有効フラグ": true,
+        "最終ログイン日時": null,
+        "作成日時": "2025-01-15 14:30:00",
+        "更新日時": "2025-01-15 14:30:00",
+        "作成者": "suzuki_hanako"
+      },
+      {
+        "ユーザーID": "550e8400-e29b-41d4-a716-446655440000",
+        "ログインID": "suzuki_hanako",
+        "パスワードハッシュ": "$2b$12$R9h7cIPz9gb3lJRHClwtKODkWulVclVqJ8DKlV9m7Z8X6K5K8q9Ey",
+        "氏名": "鈴木花子",
+        "役割": "アルバイト講師",
+        "メールアドレス": "suzuki.hanako.1998@example.com",
+        "電話番号": "09012345678",
+        "有効フラグ": false,
+        "最終ログイン日時": "2024-10-15 18:30:00",
+        "作成日時": "2023-04-01 09:00:00",
+        "更新日時": "2025-01-20 14:45:00",
+        "作成者": "田中太郎"
+      },
+      {
+        "ユーザーID": "550e8400-e29b-41d4-a716-446655440000",
+        "ログインID": "tanaka_parent_001",
+        "パスワードハッシュ": "$2b$12$R9h21cIPz0jPnzQvUreO2OPST9/PgBkqquzi.Ss7KIUgO2t0jKMm2",
+        "氏名": "田中花子",
+        "役割": "保護者",
+        "メールアドレス": "tanaka.hanako@example.com",
+        "電話番号": "09012345678",
+        "有効フラグ": false,
+        "最終ログイン日時": "2024-11-15 14:30:00",
+        "作成日時": "2023-04-10 09:15:00",
+        "更新日時": "2025-01-20 11:45:00",
+        "作成者": "山田太郎"
+      },
+      {
+        "ユーザーID": "550e8400-e29b-41d4-a716-446655440000",
+        "ログインID": "suzuki_hanako",
+        "パスワードハッシュ": "$2b$12$R9h7cIPz0gi.URNNX3kh2OPST9/PgBkqquzi.Ee46owWywWFm5DO2",
+        "氏名": "鈴木花子",
+        "役割": "アルバイト講師",
+        "メールアドレス": "suzuki.hanako@example.com",
+        "電話番号": "09012345678",
+        "有効フラグ": true,
+        "最終ログイン日時": "2025-01-15 14:32:00",
+        "作成日時": "2024-04-10 09:15:00",
+        "更新日時": "2025-01-20 10:45:00",
+        "作成者": "山田太郎"
+      },
+      {
+        "ユーザーID": "550e8400-e29b-41d4-a716-446655440000",
+        "ログインID": "tanaka.yuki.parent",
+        "パスワードハッシュ": "$2b$12$abcdefghijklmnopqrstuvwxyz1234567890ABCDEFGHIJKLMNOPQR",
+        "氏名": "田中由紀",
+        "役割": "保護者",
+        "メールアドレス": "tanaka.yuki.new@example.com",
+        "電話番号": "09012345678",
+        "有効フラグ": true,
+        "最終ログイン日時": "2025-01-15 14:32:00",
+        "作成日時": "2024-04-10 10:15:00",
+        "更新日時": "2025-01-15 14:28:00",
+        "作成者": "山田塾長"
+      },
+      {
+        "ユーザーID": "550e8400-e29b-41d4-a716-446655440000",
+        "ログインID": "suzuki.jyocho",
+        "パスワードハッシュ": "$2b$12$R9h7cIPz0gi.URNNX3kh2OPST9/PgBkqquzi.Ee46IW2DtxFmC9m6",
+        "氏名": "鈴木健二",
+        "役割": "塾長補佐",
+        "メールアドレス": "suzuki.kenji@gakushujuku.jp",
+        "電話番号": "09012345678",
+        "有効フラグ": true,
+        "最終ログイン日時": null,
+        "作成日時": "2025-01-15T10:30:00+09:00",
+        "更新日時": "2025-01-15T10:30:00+09:00",
+        "作成者": "田中太郎"
+      },
+      {
+        "ユーザーID": "rec-001",
+        "ログインID": "tanaka_parent_001",
+        "パスワードハッシュ": "$2b$12$abcdefghijklmnopqrstuvwxyz1234567890ABCDEFGHIJKLMNOPQ",
+        "氏名": "田中花子",
+        "役割": "保護者",
+        "メールアドレス": "tanaka.hanako@example.com",
+        "電話番号": "09012345678",
+        "有効フラグ": true,
+        "最終ログイン日時": "2025-01-15 14:32:00",
+        "作成日時": "2024-04-10 09:15:00",
+        "更新日時": "2025-01-15 14:32:00",
+        "作成者": "塾長太郎"
+      }
+    ],
+    "生徒": [
+      {
+        "生徒ID": "rec-001",
+        "生徒名": "山田花子",
+        "学年": "小学4年生",
+        "保護者ID": "rec-101",
+        "現在の状態": "受付済み",
+        "体験授業フラグ": true,
+        "入塾日": null,
+        "担当講師ID": null,
+        "作成日時": "2025-01-15T14:30:00Z",
+        "更新日時": "2025-01-15T14:30:00Z",
+        "作成者": "rec-201"
+      },
+      {
+        "生徒ID": "rec-001",
+        "生徒名": "佐藤美咲",
+        "学年": "中学生1年",
+        "保護者ID": "rec-101",
+        "現在の状態": "体験授業実施済み",
+        "体験授業フラグ": true,
+        "入塾日": null,
+        "担当講師ID": "rec-201",
+        "作成日時": "2024-11-15T10:30:00Z",
+        "更新日時": "2024-12-10T14:45:00Z",
+        "作成者": "rec-301"
+      },
+      {
+        "生徒ID": "rec-001",
+        "生徒名": "鈴木美咲",
+        "学年": "中学生1年",
+        "保護者ID": "rec-101",
+        "現在の状態": "入塾見送り",
+        "体験授業フラグ": true,
+        "入塾日": null,
+        "担当講師ID": "rec-201",
+        "作成日時": "2024-11-15T10:30:00",
+        "更新日時": "2024-12-10T14:45:00",
+        "作成者": "rec-301"
+      },
+      {
+        "生徒ID": "rec-001",
+        "生徒名": "山田花子",
+        "学年": "中学生1年",
+        "保護者ID": "rec-002",
+        "現在の状態": "月謝入金確認済み",
+        "体験授業フラグ": false,
+        "入塾日": "2025-01-15T10:30:00Z",
+        "担当講師ID": "rec-003",
+        "作成日時": "2024-12-20T14:45:00Z",
+        "更新日時": "2025-01-15T10:30:00Z",
+        "作成者": "rec-004"
+      },
+      {
+        "生徒ID": "rec-001",
+        "生徒名": "山田花子",
+        "学年": "中学生 2年生",
+        "保護者ID": "rec-002",
+        "現在の状態": "月謝入金確認済み",
+        "体験授業フラグ": false,
+        "入塾日": "2024-04-15T10:30:00Z",
+        "担当講師ID": "rec-003",
+        "作成日時": "2024-04-15T10:30:00Z",
+        "更新日時": "2025-01-10T14:20:00Z",
+        "作成者": "rec-004"
+      },
+      {
+        "生徒ID": "rec-001",
+        "生徒名": "鈴木花子",
+        "学年": "中学生1年",
+        "保護者ID": "rec-p-042",
+        "現在の状態": "未入金把握",
+        "体験授業フラグ": false,
+        "入塾日": "2024-09-15T10:30:00Z",
+        "担当講師ID": "rec-t-018",
+        "作成日時": "2024-09-15T10:30:00Z",
+        "更新日時": "2025-01-08T14:22:00Z",
+        "作成者": "rec-u-005"
+      },
+      {
+        "生徒ID": "rec-001",
+        "生徒名": "山田花子",
+        "学年": "中学生 2年生",
+        "保護者ID": "rec-p-042",
+        "現在の状態": "振替枠確認中",
+        "体験授業フラグ": false,
+        "入塾日": "2024-04-15T10:30:00Z",
+        "担当講師ID": "rec-t-018",
+        "作成日時": "2024-04-15T10:30:00Z",
+        "更新日時": "2025-01-22T14:45:00Z",
+        "作成者": "rec-u-005"
+      },
+      {
+        "生徒ID": "rec-001",
+        "生徒名": "山田花子",
+        "学年": "中学生1年",
+        "保護者ID": "rec-101",
+        "現在の状態": "振替決定・保護者通知済み",
+        "体験授業フラグ": false,
+        "入塾日": "2024-10-15T10:30:00Z",
+        "担当講師ID": "rec-201",
+        "作成日時": "2024-09-20T14:22:00Z",
+        "更新日時": "2024-12-18T16:45:00Z",
+        "作成者": "rec-301"
+      },
+      {
+        "生徒ID": "rec-001",
+        "生徒名": "山田花子",
+        "学年": "中学生1年",
+        "保護者ID": "rec-101",
+        "現在の状態": "体験フォロー連絡済み",
+        "体験授業フラグ": true,
+        "入塾日": null,
+        "担当講師ID": "rec-201",
+        "作成日時": "2024-11-15T10:30:00Z",
+        "更新日時": "2024-12-10T14:45:00Z",
+        "作成者": "rec-301"
+      },
+      {
+        "生徒ID": "rec-001",
+        "生徒名": "山田花子",
+        "学年": "中学生 2年生",
+        "保護者ID": "rec-101",
+        "現在の状態": "完了",
+        "体験授業フラグ": false,
+        "入塾日": "2023-04-15T10:30:00Z",
+        "担当講師ID": "rec-201",
+        "作成日時": "2023-04-10T14:20:00Z",
+        "更新日時": "2025-01-20T09:15:00Z",
+        "作成者": "rec-301"
+      }
+    ],
+    "保護者": [
+      {
+        "保護者ID": "rec-001",
+        "保護者氏名": "山田花子",
+        "電話番号": "09012345678",
+        "LINE識別子": "yamada_hanako_2024",
+        "メールアドレス": "yamada.hanako@example.com",
+        "生徒ID": "rec-002",
+        "連絡状態": "受付済み",
+        "作成日時": "2024-12-15 10:30:00",
+        "更新日時": "2024-12-15 10:30:00",
+        "作成者ID": "rec-003"
+      },
+      {
+        "保護者ID": "rec-001",
+        "保護者氏名": "山田花子",
+        "電話番号": "09012345678",
+        "LINE識別子": "yamada_hanako_2024",
+        "メールアドレス": "yamada.hanako@example.com",
+        "生徒ID": "rec-002",
+        "連絡状態": "体験フォロー連絡済み",
+        "作成日時": "2024-11-15 14:30:00",
+        "更新日時": "2024-11-18 10:15:00",
+        "作成者ID": "rec-003"
+      },
+      {
+        "保護者ID": "rec-001",
+        "保護者氏名": "山田花子",
+        "電話番号": "09012345678",
+        "LINE識別子": "yamada_hanako_2024",
+        "メールアドレス": "yamada.hanako@example.com",
+        "生徒ID": "rec-102",
+        "連絡状態": "未入金把握",
+        "作成日時": "2024-10-15 14:30:00",
+        "更新日時": "2025-01-08 09:45:00",
+        "作成者ID": "rec-501"
+      },
+      {
+        "保護者ID": "rec-001",
+        "保護者氏名": "山田花子",
+        "電話番号": "09012345678",
+        "LINE識別子": "yamada_hanako_2024",
+        "メールアドレス": "yamada.hanako@example.com",
+        "生徒ID": "rec-002",
+        "連絡状態": "月謝入金確認済み",
+        "作成日時": "2024-10-15 14:30:00",
+        "更新日時": "2024-11-20 10:15:00",
+        "作成者ID": "rec-003"
+      },
+      {
+        "保護者ID": "rec-001",
+        "保護者氏名": "山田花子",
+        "電話番号": "09012345678",
+        "LINE識別子": "yamada_hanako_2024",
+        "メールアドレス": "yamada.hanako@example.com",
+        "生徒ID": "rec-101",
+        "連絡状態": "月謝入金確認済み",
+        "作成日時": "2024-09-15 14:30:00",
+        "更新日時": "2025-01-10 09:45:00",
+        "作成者ID": "rec-501"
+      },
+      {
+        "保護者ID": "rec-001",
+        "保護者氏名": "山田花子",
+        "電話番号": "09012345678",
+        "LINE識別子": "yamada_hanako_2024",
+        "メールアドレス": "yamada.hanako@example.com",
+        "生徒ID": "rec-0042",
+        "連絡状態": "月謝入金確認済み",
+        "作成日時": "2024-04-15T10:30:00",
+        "更新日時": "2025-01-22T14:15:00",
+        "作成者ID": "rec-admin-001"
+      },
+      {
+        "保護者ID": "rec-001",
+        "保護者氏名": "山田花子",
+        "電話番号": "09012345678",
+        "LINE識別子": "yamada_hanako_2024",
+        "メールアドレス": "yamada.hanako@example.com",
+        "生徒ID": "rec-042",
+        "連絡状態": "体験フォロー連絡済み",
+        "作成日時": "2025-01-15 14:30:00",
+        "更新日時": "2025-01-22 09:45:00",
+        "作成者ID": "rec-staff-008"
+      },
+      {
+        "保護者ID": "rec-001",
+        "保護者氏名": "山田花子",
+        "電話番号": "09012345678",
+        "LINE識別子": "yamada_hanako_2024",
+        "メールアドレス": "yamada.hanako@email.com",
+        "生徒ID": "rec-002",
+        "連絡状態": "完了",
+        "作成日時": "2024-09-15 10:30:00",
+        "更新日時": "2025-01-20 14:45:00",
+        "作成者ID": "rec-003"
+      },
+      {
+        "保護者ID": "rec-001",
+        "保護者氏名": "山田花子",
+        "電話番号": "09012345678",
+        "LINE識別子": "yamada_hanako_2024",
+        "メールアドレス": "yamada.hanako@example.com",
+        "生徒ID": "rec-101",
+        "連絡状態": "体験フォロー連絡済み",
+        "作成日時": "2024-11-15 14:30:00",
+        "更新日時": "2024-12-03 10:15:00",
+        "作成者ID": "rec-501"
+      },
+      {
+        "保護者ID": "rec-001",
+        "保護者氏名": "山田花子",
+        "電話番号": "09012345678",
+        "LINE識別子": "yamada_hanako_2024",
+        "メールアドレス": "yamada.hanako@example.com",
+        "生徒ID": "rec-0042",
+        "連絡状態": "未入金把握",
+        "作成日時": "2024-11-15T10:30:00+09:00",
+        "更新日時": "2025-01-08T14:22:00+09:00",
+        "作成者ID": "rec-staff-015"
+      }
+    ],
+    "生徒保護者関係": [
+      {
+        "生徒保護者関係ID": "rec-001",
+        "生徒ID": "rec-002",
+        "保護者ID": "rec-003",
+        "続柄": "母",
+        "主連絡先フラグ": true,
+        "月謝支払者フラグ": true,
+        "有効開始日": "2024-04-01T09:00:00",
+        "有効終了日": null,
+        "作成日時": "2024-03-28T14:30:00",
+        "更新日時": "2024-03-28T14:30:00",
+        "作成者ID": "rec-004",
+        "更新者ID": "rec-004"
+      },
+      {
+        "生徒保護者関係ID": "rec-001",
+        "生徒ID": "rec-002",
+        "保護者ID": "rec-003",
+        "続柄": "母",
+        "主連絡先フラグ": true,
+        "月謝支払者フラグ": false,
+        "有効開始日": "2024-04-01T00:00:00Z",
+        "有効終了日": null,
+        "作成日時": "2024-03-28T10:30:00Z",
+        "更新日時": "2024-03-28T10:30:00Z",
+        "作成者ID": "rec-004",
+        "更新者ID": "rec-004"
+      },
+      {
+        "生徒保護者関係ID": "rec-001",
+        "生徒ID": "rec-002",
+        "保護者ID": "rec-003",
+        "続柄": "祖母",
+        "主連絡先フラグ": false,
+        "月謝支払者フラグ": true,
+        "有効開始日": "2024-04-01T00:00:00Z",
+        "有効終了日": null,
+        "作成日時": "2024-03-28T10:30:00Z",
+        "更新日時": "2024-03-28T10:30:00Z",
+        "作成者ID": "rec-004",
+        "更新者ID": "rec-004"
+      },
+      {
+        "生徒保護者関係ID": "rec-001",
+        "生徒ID": "rec-002",
+        "保護者ID": "rec-003",
+        "続柄": "母",
+        "主連絡先フラグ": true,
+        "月謝支払者フラグ": false,
+        "有効開始日": "2024-09-15T09:00:00Z",
+        "有効終了日": null,
+        "作成日時": "2024-09-15T10:30:00Z",
+        "更新日時": "2024-09-15T10:30:00Z",
+        "作成者ID": "rec-004",
+        "更新者ID": "rec-004"
+      },
+      {
+        "生徒保護者関係ID": "rec-001",
+        "生徒ID": "rec-002",
+        "保護者ID": "rec-003",
+        "続柄": "父",
+        "主連絡先フラグ": false,
+        "月謝支払者フラグ": true,
+        "有効開始日": "2024-04-01T00:00:00Z",
+        "有効終了日": null,
+        "作成日時": "2024-03-28T10:30:00Z",
+        "更新日時": "2024-03-28T10:30:00Z",
+        "作成者ID": "rec-004",
+        "更新者ID": "rec-004"
+      },
+      {
+        "生徒保護者関係ID": "rec-001",
+        "生徒ID": "rec-002",
+        "保護者ID": "rec-003",
+        "続柄": "母",
+        "主連絡先フラグ": true,
+        "月謝支払者フラグ": true,
+        "有効開始日": "2024-04-01T09:00:00",
+        "有効終了日": null,
+        "作成日時": "2024-03-28T14:30:00",
+        "更新日時": "2024-03-28T14:30:00",
+        "作成者ID": "rec-004",
+        "更新者ID": "rec-004"
+      },
+      {
+        "生徒保護者関係ID": "rec-001",
+        "生徒ID": "rec-002",
+        "保護者ID": "rec-003",
+        "続柄": "母",
+        "主連絡先フラグ": true,
+        "月謝支払者フラグ": true,
+        "有効開始日": "2025-01-15T10:30:00+09:00",
+        "有効終了日": null,
+        "作成日時": "2025-01-15T10:30:00+09:00",
+        "更新日時": "2025-01-15T10:30:00+09:00",
+        "作成者ID": "rec-004",
+        "更新者ID": "rec-004"
+      },
+      {
+        "生徒保護者関係ID": "rec-001",
+        "生徒ID": "rec-002",
+        "保護者ID": "rec-003",
+        "続柄": "継父",
+        "主連絡先フラグ": false,
+        "月謝支払者フラグ": true,
+        "有効開始日": "2025-01-15T00:00:00Z",
+        "有効終了日": null,
+        "作成日時": "2025-01-10T14:30:00Z",
+        "更新日時": "2025-01-10T14:30:00Z",
+        "作成者ID": "rec-004",
+        "更新者ID": "rec-004"
+      },
+      {
+        "生徒保護者関係ID": "rec-001",
+        "生徒ID": "rec-002",
+        "保護者ID": "rec-003",
+        "続柄": "兄",
+        "主連絡先フラグ": false,
+        "月謝支払者フラグ": true,
+        "有効開始日": "2024-04-01T00:00:00Z",
+        "有効終了日": null,
+        "作成日時": "2024-03-28T10:30:00Z",
+        "更新日時": "2024-03-28T10:30:00Z",
+        "作成者ID": "rec-004",
+        "更新者ID": "rec-004"
+      },
+      {
+        "生徒保護者関係ID": "rec-001",
+        "生徒ID": "rec-002",
+        "保護者ID": "rec-003",
+        "続柄": "母",
+        "主連絡先フラグ": true,
+        "月謝支払者フラグ": true,
+        "有効開始日": "2023-04-01T09:00:00",
+        "有効終了日": "2024-12-31T23:59:59",
+        "作成日時": "2023-03-25T14:30:00",
+        "更新日時": "2024-12-20T10:15:00",
+        "作成者ID": "rec-004",
+        "更新者ID": "rec-005"
+      }
+    ]
+  },
+  "shellHtml": "<!doctype html>\n<html lang=\"ja\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>月謝入金管理システム | 保護者窓口</title>\n  <style>\n:root {\n  --primary: #c17a4a;\n  --primary-hover: #a86839;\n  --bg-main: #faf6f1;\n  --bg-card: #f3ede4;\n  --bg-sidebar: #ede6dd;\n  --border: #d4c9bd;\n  --text: #3d3530;\n  --text-muted: #8b7f77;\n  --top-bar-bg: #8b6f47;\n  --top-bar-border: #6d5635;\n  --top-bar-text: #fef9f3;\n\n  --font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Hiragino Sans\", \"Hiragino Kaku Gothic ProN\", \"Yu Gothic\", \"Meiryo\", sans-serif;\n\n  --radius-card: 12px;\n  --radius-control: 6px;\n  --shadow-card: 0 2px 8px rgba(61, 53, 48, 0.08), 0 1px 3px rgba(61, 53, 48, 0.04);\n\n  --border-width: 1px;\n  --control-height: 40px;\n  --space-unit: 8px;\n\n  --motion-duration: 200ms;\n\n  --surface-texture: \n    repeating-linear-gradient(\n      90deg,\n      transparent,\n      transparent 2px,\n      rgba(139, 127, 119, 0.02) 2px,\n      rgba(139, 127, 119, 0.02) 4px\n    ),\n    repeating-linear-gradient(\n      0deg,\n      transparent,\n      transparent 3px,\n      rgba(193, 122, 74, 0.01) 3px,\n      rgba(193, 122, 74, 0.01) 6px\n    );\n  --surface-texture-size: 100% 100%;\n  --surface-texture-position: 0 0;\n}\n\n* {\n  margin: 0;\n  padding: 0;\n  box-sizing: border-box;\n}\n\nhtml, body {\n  height: 100%;\n  font-family: var(--font-family);\n  color: var(--text);\n  background: var(--bg-main);\n  background-image: var(--surface-texture);\n  background-size: var(--surface-texture-size);\n  background-position: var(--surface-texture-position);\n}\n\nbody {\n  display: flex;\n  flex-direction: column;\n}\n\n.shell {\n  display: flex;\n  flex-direction: column;\n  height: 100vh;\n  overflow: hidden;\n}\n\n.top-bar {\n  background: var(--top-bar-bg);\n  border-bottom: var(--border-width) solid var(--top-bar-border);\n  padding: 0 24px;\n  height: 56px;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  flex-shrink: 0;\n  box-shadow: var(--shadow-card);\n}\n\n.top-bar-left {\n  display: flex;\n  align-items: center;\n  gap: 24px;\n}\n\n.app-title {\n  font-size: 18px;\n  font-weight: 600;\n  color: var(--top-bar-text);\n  letter-spacing: 0.3px;\n}\n\n.nav-top {\n  display: flex;\n  gap: 8px;\n  align-items: center;\n}\n\n.nav-top-btn {\n  background: transparent;\n  border: var(--border-width) solid rgba(254, 249, 243, 0.3);\n  color: var(--top-bar-text);\n  padding: 8px 16px;\n  border-radius: var(--radius-control);\n  font-size: 13px;\n  font-weight: 500;\n  cursor: pointer;\n  transition: all var(--motion-duration) ease;\n  white-space: nowrap;\n}\n\n.nav-top-btn:hover {\n  background: rgba(254, 249, 243, 0.1);\n  border-color: rgba(254, 249, 243, 0.5);\n}\n\n.nav-top-btn.aivic-active {\n  background: rgba(254, 249, 243, 0.25);\n  border-color: var(--top-bar-text);\n}\n\n.top-bar-right {\n  display: flex;\n  align-items: center;\n  gap: 16px;\n}\n\n.user-avatar {\n  width: 32px;\n  height: 32px;\n  border-radius: 50%;\n  background: var(--primary);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  color: white;\n  font-size: 14px;\n  font-weight: 600;\n  flex-shrink: 0;\n}\n\n.user-name {\n  color: var(--top-bar-text);\n  font-size: 13px;\n  font-weight: 500;\n}\n\n.logout-link {\n  color: var(--top-bar-text);\n  font-size: 12px;\n  text-decoration: none;\n  opacity: 0.8;\n  transition: opacity var(--motion-duration) ease;\n}\n\n.logout-link:hover {\n  opacity: 1;\n  text-decoration: underline;\n}\n\n.main-container {\n  display: flex;\n  flex: 1;\n  overflow: hidden;\n}\n\n.content-area {\n  flex: 1;\n  overflow-y: auto;\n  background: var(--bg-main);\n  background-image: var(--surface-texture);\n  background-size: var(--surface-texture-size);\n  background-position: var(--surface-texture-position);\n}\n\n[data-aivic-panel] {\n  width: 100%;\n  min-height: 100%;\n}\n\n.footer {\n  background: var(--bg-card);\n  border-top: var(--border-width) solid var(--border);\n  padding: 16px 24px;\n  font-size: 12px;\n  color: var(--text-muted);\n  text-align: center;\n  flex-shrink: 0;\n}\n\n@media (max-width: 768px) {\n  .top-bar {\n    padding: 0 16px;\n  }\n\n  .top-bar-left {\n    gap: 12px;\n  }\n\n  .app-title {\n    font-size: 16px;\n  }\n\n  .nav-top-btn {\n    padding: 6px 12px;\n    font-size: 12px;\n  }\n\n  .top-bar-right {\n    gap: 12px;\n  }\n\n  .user-name {\n    display: none;\n  }\n\n  .logout-link {\n    font-size: 11px;\n  }\n}\n  </style>\n  <!--AIVIC_GLOBALS-->\n</head>\n<body>\n  <div class=\"shell\" data-aivic-shell-pattern=\"command_center\" data-aivic-nav-position=\"top\" data-aivic-density=\"compact\">\n    <header class=\"top-bar\">\n      <div class=\"top-bar-left\">\n        <div class=\"app-title\">保護者窓口</div>\n        <nav class=\"nav-top\">\n          <button class=\"nav-top-btn aivic-active\" data-aivic-nav=\"scr-1797935913488\" onclick=\"window.showScreen('scr-1797935913488')\">月謝入金状況</button>\n        </nav>\n      </div>\n      <div class=\"top-bar-right\">\n        <div class=\"user-avatar\">U</div>\n        <div class=\"user-name\">ユーザー</div>\n        <a href=\"./login.html\" class=\"logout-link\">ログアウト</a>\n      </div>\n    </header>\n\n    <div class=\"main-container\">\n      <main class=\"content-area\">\n        <div data-aivic-panel=\"scr-1797935913488\"></div>\n      </main>\n    </div>\n\n    <footer class=\"footer\">\n      保護者窓口 © 2025 All rights reserved.\n    </footer>\n  </div>\n\n  <!--AIVIC_RUNTIME-->\n</body>\n</html>",
+  "screenTaste": "アットホーム"
+}

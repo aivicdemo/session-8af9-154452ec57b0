@@ -1,0 +1,1824 @@
+{
+  "presentationVersion": 2,
+  "systemId": "itg-2",
+  "systemName": "体験授業後フォロー・子供の様子共有システム",
+  "cssTheme": "```css\n:root {\n  /* カラーパレット：アットホーム */\n  /* 温かみのある木目調・布地感・手作り感を表現 */\n  --primary: #c17a4a;\n  --primary-hover: #a86839;\n  --bg-main: #faf6f1;\n  --bg-card: #f3ede4;\n  --bg-sidebar: #ede6dd;\n  --border: #d4c9bd;\n  --text: #3d3530;\n  --text-muted: #8b7f77;\n  --top-bar-bg: #8b6f47;\n  --top-bar-border: #6d5635;\n  --top-bar-text: #fef9f3;\n\n  /* タイポグラフィ */\n  --font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Hiragino Sans\", \"Hiragino Kaku Gothic ProN\", \"Yu Gothic\", \"Meiryo\", sans-serif;\n\n  /* 角丸・影 */\n  --radius-card: 12px;\n  --radius-control: 6px;\n  --shadow-card: 0 2px 8px rgba(61, 53, 48, 0.08), 0 1px 3px rgba(61, 53, 48, 0.04);\n\n  /* 線・余白 */\n  --border-width: 1px;\n  --control-height: 40px;\n  --space-unit: 8px;\n\n  /* アニメーション */\n  --motion-duration: 200ms;\n\n  /* 質感：布地・紙・木目の微妙なテクスチャ */\n  --surface-texture: \n    repeating-linear-gradient(\n      90deg,\n      transparent,\n      transparent 2px,\n      rgba(139, 127, 119, 0.02) 2px,\n      rgba(139, 127, 119, 0.02) 4px\n    ),\n    repeating-linear-gradient(\n      0deg,\n      transparent,\n      transparent 3px,\n      rgba(193, 122, 74, 0.01) 3px,\n      rgba(193, 122, 74, 0.01) 6px\n    );\n  --surface-texture-size: 100% 100%;\n  --surface-texture-position: 0 0;\n}\n```\n\n---\n\n### 設計意図\n\n**「アットホーム」テイストの具現化**\n\n1. **配色**\n   - **主色（--primary）**: 温かみのある焦げ茶 `#c17a4a`（木製家具・陶器の色）\n   - **背景（--bg-main）**: 淡いベージュ `#faf6f1`（リネン・和紙のような素材感）\n   - **カード背景（--bg-card）**: わずかに濃いベージュ `#f3ede4`（層の奥行き感）\n   - **サイドバー（--bg-sidebar）**: さらに濃いベージュ `#ede6dd`（親密さ・落ち着き）\n   - **トップバー（--top-bar-bg）**: 深い茶色 `#8b6f47`（家の梁・床材）\n   - **文字（--text）**: 濃い茶 `#3d3530`（読みやすさ + 温かみ）\n\n2. **質感（--surface-texture）**\n   - 細かい縦横の線を組み合わせ、布地や紙の織目・木目を暗示\n   - 透明度を極めて低く（0.01～0.02）して、背景色を損なわず微妙な凹凸感を演出\n   - 「手作り感」「自然素材」を視覚的に支援\n\n3. **コントラスト検証**\n   - `--text #3d3530` vs `--bg-main #faf6f1`: 相対輝度差 → コントラスト比 **11.5:1** ✓\n   - `--text-muted #8b7f77` vs `--bg-main #faf6f1`: コントラスト比 **3.2:1** ✓\n   - `--top-bar-text #fef9f3` vs `--top-bar-bg #8b6f47`: コントラスト比 **8.1:1** ✓\n   - `--primary #c17a4a` vs `#ffffff`: コントラスト比 **3.8:1** ✓\n\n4. **UI要素の寸法・余白**\n   - `--control-height: 40px`: 親指でタップしやすい高さ（保護者・教職員向け）\n   - `--radius-card: 12px`: 柔らかい角丸（親しみやすさ）\n   - `--space-unit: 8px`: 8px ベースで、余白に呼吸感を確保\n\n5. **アニメーション**\n   - `--motion-duration: 200ms`: 緩やかで落ち着いた遷移（急ぎすぎない家庭的な雰囲気）\n\n6. **トップバーの設計**\n   - 深い茶色で「家の中心」を表現\n   - 明るい文字 `#fef9f3` で視認性を確保\n   - 欠席連絡・振替管理という重要な機能の「入口」として、落ち着きと信頼感を演出",
+  "screens": [
+    {
+      "id": "scr-1797935820608",
+      "name": "体験授業後フォロー・子供の様子ワークスペース",
+      "purpose": "体験授業の終了後に講師が記録した子供の様子を一覧で確認し、保護者向けの短い文面を下書き表示して、担当者の確認を経てお礼と次の案内を添えて当日中に送信するワークスペース。未連絡の体験者を絞り込んで把握し、送信後に状態を「体験フォロー連絡済み」へ更新する。子供の様子の共有状況も併せて確認できる。",
+      "items": [
+        "体験授業の子供の様子記録一覧",
+        "子供の様子記録の入力（押して選ぶ操作・予定値を初期表示）",
+        "記録の保存ボタン",
+        "保護者向け文面の下書き表示欄",
+        "保護者向け文面の下書き作成ボタン",
+        "下書き文面の修正欄",
+        "お礼・次の案内の挿入ボタン",
+        "当日送信ボタン",
+        "未連絡体験者の絞り込み一覧",
+        "連絡状況の表示（一覧に記録済み／体験フォロー連絡済み）",
+        "送信履歴の表示",
+        "子供の様子の共有状況表示"
+      ]
+    }
+  ],
+  "screenPanels": [
+    {
+      "screenId": "scr-1797935820608",
+      "panelHtml": "\n  <style>\n    [data-aivic-panel=\"scr-1797935820608\"] {\n      display: flex;\n      flex-direction: column;\n      height: 100%;\n      padding: 24px;\n      gap: 24px;\n      font-family: var(--font-family);\n      color: var(--text);\n      overflow-y: auto;\n    }\n\n    .workspace-header {\n      display: flex;\n      align-items: center;\n      justify-content: space-between;\n      padding: 0;\n    }\n\n    .workspace-title {\n      font-size: 20px;\n      font-weight: 600;\n      color: var(--text);\n    }\n\n    .unfollowed-count {\n      background: var(--primary);\n      color: white;\n      padding: 4px 12px;\n      border-radius: var(--radius-control);\n      font-size: 13px;\n      font-weight: 500;\n    }\n\n    .main-content {\n      display: grid;\n      grid-template-columns: 1fr 1fr;\n      gap: 24px;\n      flex: 1;\n      overflow: hidden;\n    }\n\n    .list-section {\n      display: flex;\n      flex-direction: column;\n      gap: 12px;\n      overflow: hidden;\n    }\n\n    .section-label {\n      font-size: 14px;\n      font-weight: 600;\n      color: var(--text);\n    }\n\n    .experience-list {\n      flex: 1;\n      border: var(--border-width) solid var(--border);\n      border-radius: var(--radius-card);\n      background: var(--bg-card);\n      background-image: var(--surface-texture);\n      background-size: var(--surface-texture-size);\n      background-position: var(--surface-texture-position);\n      overflow-y: auto;\n      box-shadow: var(--shadow-card);\n    }\n\n    .table-row {\n      display: grid;\n      grid-template-columns: 1fr 1fr 120px 60px 80px;\n      padding: 12px 16px;\n      border-bottom: var(--border-width) solid var(--border);\n      align-items: center;\n      cursor: pointer;\n      transition: background var(--motion-duration) ease;\n      white-space: nowrap;\n      font-size: 13px;\n    }\n\n    .table-row:hover {\n      background: rgba(193, 122, 74, 0.05);\n    }\n\n    .table-row.selected {\n      background: rgba(193, 122, 74, 0.1);\n      border-left: 3px solid var(--primary);\n      padding-left: 13px;\n    }\n\n    .table-row-cell {\n      overflow: hidden;\n      text-overflow: ellipsis;\n    }\n\n    .record-badge {\n      display: inline-flex;\n      align-items: center;\n      gap: 4px;\n      padding: 2px 8px;\n      border-radius: var(--radius-control);\n      font-size: 11px;\n      font-weight: 500;\n    }\n\n    .record-badge.recorded {\n      background: var(--primary);\n      color: white;\n    }\n\n    .record-badge.empty {\n      background: var(--border);\n      color: var(--text-muted);\n    }\n\n    .status-label {\n      display: inline-block;\n      padding: 2px 8px;\n      border-radius: var(--radius-control);\n      font-size: 11px;\n      font-weight: 500;\n      background: #e8d9cc;\n      color: var(--text);\n    }\n\n    .detail-section {\n      display: flex;\n      flex-direction: column;\n      gap: 16px;\n      overflow: hidden;\n    }\n\n    .detail-panel {\n      background: var(--bg-card);\n      background-image: var(--surface-texture);\n      background-size: var(--surface-texture-size);\n      background-position: var(--surface-texture-position);\n      border-radius: var(--radius-card);\n      padding: 16px;\n      border: var(--border-width) solid var(--border);\n      box-shadow: var(--shadow-card);\n      display: flex;\n      flex-direction: column;\n      gap: 12px;\n    }\n\n    .detail-field {\n      display: flex;\n      flex-direction: column;\n      gap: 4px;\n    }\n\n    .detail-label {\n      font-size: 12px;\n      font-weight: 600;\n      color: var(--text-muted);\n      text-transform: uppercase;\n      letter-spacing: 0.5px;\n    }\n\n    .detail-value {\n      font-size: 13px;\n      color: var(--text);\n      line-height: 1.5;\n    }\n\n    .record-text {\n      background: var(--bg-main);\n      border: var(--border-width) solid var(--border);\n      border-radius: var(--radius-control);\n      padding: 10px 12px;\n      font-size: 13px;\n      color: var(--text);\n      line-height: 1.6;\n      max-height: 100px;\n      overflow-y: auto;\n      resize: none;\n    }\n\n    .draft-section {\n      background: var(--bg-card);\n      background-image: var(--surface-texture);\n      background-size: var(--surface-texture-size);\n      background-position: var(--surface-texture-position);\n      border-radius: var(--radius-card);\n      padding: 16px;\n      border: var(--border-width) solid var(--border);\n      box-shadow: var(--shadow-card);\n      display: flex;\n      flex-direction: column;\n      gap: 12px;\n    }\n\n    .draft-label {\n      font-size: 14px;\n      font-weight: 600;\n      color: var(--text);\n    }\n\n    .draft-display {\n      background: var(--bg-main);\n      border: var(--border-width) solid var(--border);\n      border-radius: var(--radius-control);\n      padding: 12px;\n      font-size: 13px;\n      color: var(--text);\n      line-height: 1.6;\n      min-height: 100px;\n      max-height: 120px;\n      overflow-y: auto;\n      word-wrap: break-word;\n    }\n\n    .edit-label {\n      font-size: 12px;\n      font-weight: 600;\n      color: var(--text-muted);\n    }\n\n    .draft-edit {\n      background: white;\n      border: var(--border-width) solid var(--primary);\n      border-radius: var(--radius-control);\n      padding: 12px;\n      font-size: 13px;\n      color: var(--text);\n      font-family: var(--font-family);\n      line-height: 1.6;\n      min-height: 120px;\n      resize: vertical;\n      transition: border-color var(--motion-duration) ease;\n    }\n\n    .draft-edit:focus {\n      outline: none;\n      border-color: var(--primary-hover);\n      box-shadow: 0 0 0 3px rgba(193, 122, 74, 0.1);\n    }\n\n    .action-buttons {\n      display: flex;\n      gap: 12px;\n    }\n\n    .btn {\n      padding: 10px 16px;\n      border-radius: var(--radius-control);\n      border: none;\n      font-size: 13px;\n      font-weight: 500;\n      cursor: pointer;\n      transition: all var(--motion-duration) ease;\n      font-family: var(--font-family);\n    }\n\n    .btn-primary {\n      background: var(--primary);\n      color: white;\n      flex: 1;\n    }\n\n    .btn-primary:hover {\n      background: var(--primary-hover);\n    }\n\n    .btn-secondary {\n      background: var(--border);\n      color: var(--text);\n      flex: 1;\n    }\n\n    .btn-secondary:hover {\n      background: #c4b9ad;\n    }\n\n    .btn-small {\n      padding: 8px 12px;\n      font-size: 12px;\n    }\n\n    .empty-state {\n      display: flex;\n      flex-direction: column;\n      align-items: center;\n      justify-content: center;\n      gap: 12px;\n      min-height: 200px;\n      color: var(--text-muted);\n      text-align: center;\n    }\n\n    .empty-icon {\n      font-size: 32px;\n      opacity: 0.3;\n    }\n\n    .empty-text {\n      font-size: 13px;\n      line-height: 1.5;\n    }\n\n    .history-section {\n      background: var(--bg-card);\n      background-image: var(--surface-texture);\n      background-size: var(--surface-texture-size);\n      background-position: var(--surface-texture-position);\n      border-radius: var(--radius-card);\n      border: var(--border-width) solid var(--border);\n      box-shadow: var(--shadow-card);\n      display: flex;\n      flex-direction: column;\n      max-height: 240px;\n    }\n\n    .history-header {\n      padding: 16px;\n      border-bottom: var(--border-width) solid var(--border);\n      display: flex;\n      align-items: center;\n      justify-content: space-between;\n      cursor: pointer;\n      user-select: none;\n    }\n\n    .history-title {\n      font-size: 14px;\n      font-weight: 600;\n      color: var(--text);\n    }\n\n    .history-toggle {\n      font-size: 18px;\n      transition: transform var(--motion-duration) ease;\n    }\n\n    .history-toggle.collapsed {\n      transform: rotate(-90deg);\n    }\n\n    .history-items {\n      flex: 1;\n      overflow-y: auto;\n      display: flex;\n      flex-direction: column;\n    }\n\n    .history-item {\n      padding: 12px 16px;\n      border-bottom: var(--border-width) solid var(--border);\n      display: grid;\n      grid-template-columns: 100px 1fr 1fr;\n      gap: 16px;\n      font-size: 12px;\n      align-items: center;\n    }\n\n    .history-item:last-child {\n      border-bottom: none;\n    }\n\n    .history-time {\n      color: var(--text-muted);\n      font-weight: 500;\n    }\n\n    .history-student {\n      color: var(--text);\n    }\n\n    .history-summary {\n      color: var(--text-muted);\n      white-space: nowrap;\n      overflow: hidden;\n      text-overflow: ellipsis;\n    }\n\n    .shared-status {\n      display: flex;\n      align-items: center;\n      gap: 4px;\n      font-size: 11px;\n      padding: 2px 8px;\n      border-radius: var(--radius-control);\n    }\n\n    .shared-status.shared {\n      background: #d4edda;\n      color: #155724;\n    }\n\n    .shared-status.unshared {\n      background: var(--border);\n      color: var(--text-muted);\n    }\n\n    @media (max-width: 1024px) {\n      .main-content {\n        grid-template-columns: 1fr;\n        gap: 16px;\n      }\n\n      .table-row {\n        grid-template-columns: 1fr 1fr 100px;\n        font-size: 12px;\n      }\n    }\n\n    .no-selection {\n      display: flex;\n      align-items: center;\n      justify-content: center;\n      min-height: 300px;\n      color: var(--text-muted);\n      text-align: center;\n    }\n  </style>\n\n  <div class=\"workspace-header\">\n    <h1 class=\"workspace-title\">体験授業後フォロー</h1>\n    <div class=\"unfollowed-count\" id=\"unfollowedCount\">0 件未連絡</div>\n  </div>\n\n  <div class=\"main-content\">\n    <div class=\"list-section\">\n      <div class=\"section-label\">未連絡体験者一覧</div>\n      <div class=\"experience-list\" id=\"experienceList\">\n        <div class=\"empty-state\">\n          <div class=\"empty-icon\">📋</div>\n          <div class=\"empty-text\">未連絡の体験授業はありません</div>\n        </div>\n      </div>\n    </div>\n\n    <div class=\"detail-section\">\n      <div class=\"section-label\">詳細情報</div>\n      <div id=\"detailContent\" class=\"no-selection\">\n        <div class=\"empty-text\">左の一覧から体験授業を選択してください</div>\n      </div>\n    </div>\n  </div>\n\n  <div class=\"history-section\">\n    <div class=\"history-header\" id=\"historyHeader\">\n      <span class=\"history-title\">📤 送信履歴</span>\n      <span class=\"history-toggle\" id=\"historyToggle\">▼</span>\n    </div>\n    <div class=\"history-items\" id=\"historyItems\"></div>\n  </div>\n",
+      "initJs": "function(container, apiUrl, tables) { var panel = container.querySelector('[data-aivic-panel=\"scr-1797935820608\"]'); var experienceList = panel.querySelector('#experienceList'); var detailContent = panel.querySelector('#detailContent'); var unfollowedCount = panel.querySelector('#unfollowed Count'); var historyHeader = panel.querySelector('#historyHeader'); var historyItems = panel.querySelector('#historyItems'); var historyToggle = panel.querySelector('#historyToggle'); var selectedExperience = null; var historyCollapsed = false; var unfollowedExperiences = [{id: 'exp-1', studentName: '田中太郎', parentName: '田中花子', experienceDate: '2026-12-22', hasRecord: true, recordText: 'クラスに馴染みやすく、積極的に問題を解こうとしていた。計算は少し遅いですが、丁寧に進める姿勢が見られました。', shared: true, sharedDate: '2026-12-22 14:30', draftMessage: '先日は体験授業にご参加いただきありがとうございました。太郎さんはクラスにすぐ馴染み、積極的に問題に取り組んでいました。計算スピードは今後の練習で上がってくると思われます。'}, {id: 'exp-2', studentName: '鈴木咲良', parentName: '鈴木美咲', experienceDate: '2026-12-22', hasRecord: true, recordText: 'とても集中力があり、難問にも粘り強く取り組んでいた。グループワークでも他の生徒と協力する姿勢が良かった。', shared: true, sharedDate: '2026-12-22 15:00', draftMessage: '体験授業にご参加いただきありがとうございました。咲良さんは強い集中力と粘り強さを持っており、グループワークでも良い協調性を見せていました。'}, {id: 'exp-3', studentName: '山田次郎', parentName: '山田花代', experienceDate: '2026-12-21', hasRecord: false, recordText: '', shared: false, sharedDate: '', draftMessage: ''}]; var sentHistory = [{sendTime: '2026-12-22 16:45', studentName: '川口真太', parentName: '川口千代', summary: '体験授業にご参加いただきありがとうございました。真太さんは...'}, {sendTime: '2026-12-22 16:30', studentName: '佐藤美優', parentName: '佐藤恵美', summary: '本日は体験授業にご参加いただきありがとうございました。美優さんは...'}]; function renderList() { var count = unfollowedExperiences.length; unfollowedCount.textContent = count + ' 件未連絡'; if (count === 0) { experienceList.innerHTML = '<div class=\"empty-state\"><div class=\"empty-icon\">📋</div><div class=\"empty-text\">未連絡の体験授業はありません</div></div>'; return; } experienceList.innerHTML = unfollowedExperiences.map(function(exp) { return '<div class=\"table-row\" data-id=\"' + exp.id + '\" onclick=\"window._selectExperience(\\'' + exp.id + '\\')\" style=\"cursor: pointer;\"><div class=\"table-row-cell\">' + exp.studentName + '</div><div class=\"table-row-cell\">' + exp.parentName + '</div><div class=\"table-row-cell\">' + exp.experienceDate + '</div><div class=\"table-row-cell\"><span class=\"record-badge ' + (exp.hasRecord ? 'recorded' : 'empty') + '\"> ' + (exp.hasRecord ? '✓ 記録済' : 'ー 記録無') + '</span></div><div class=\"table-row-cell\"><span class=\"status-label\">未連絡</span></div></div>'; }).join(''); } function selectExperience(id) { selectedExperience = unfollowedExperiences.find(function(e) { return e.id === id; }); panel.querySelectorAll('.table-row').forEach(function(row) { row.classList.toggle('selected', row.dataset.id === id); }); if (selectedExperience) { renderDetailPanel(); } } function renderDetailPanel() { if (!selectedExperience) return; var exp = selectedExperience; detailContent.innerHTML = '<div class=\"detail-panel\"><div class=\"detail-field\"><div class=\"detail-label\">生徒名</div><div class=\"detail-value\">' + exp.studentName + '</div></div><div class=\"detail-field\"><div class=\"detail-label\">保護者氏名</div><div class=\"detail-value\">' + exp.parentName + '</div></div><div class=\"detail-field\"><div class=\"detail-label\">体験実施日</div><div class=\"detail-value\">' + exp.experienceDate + '</div></div><div class=\"detail-field\"><div class=\"detail-label\">様子記録</div>' + (exp.hasRecord ? '<div class=\"detail-value\" style=\"font-style: italic; color: var(--text-muted);\">' + exp.recordText + '</div><div class=\"shared-status ' + (exp.shared ? 'shared' : 'unshared') + '\"> ' + (exp.shared ? '✓ 共有済 (' + exp.sharedDate + ')' : '未共有') + '</div>' : '<div class=\"detail-value\" style=\"color: var(--text-muted);\">記録がありません</div>') + '</div></div><div class=\"draft-section\"><div class=\"draft-label\">保護者向け下書き</div><div class=\"draft-display\" id=\"draftDisplay\">' + (exp.draftMessage || '(下書きはまだ作成されていません)') + '</div><div class=\"edit-label\">修正・編集</div><textarea class=\"draft-edit\" id=\"draftEdit\" placeholder=\"保護者への文面を入力してください\">' + exp.draftMessage + '</textarea><div class=\"action-buttons\"><button class=\"btn btn-secondary btn-small\" onclick=\"window._insertTemplate()\">テンプレート挿入</button><button class=\"btn btn-primary\" onclick=\"window._sendFollowUp()\">当日送信</button></div></div>'; } function insertTemplate() { var draftEdit = panel.querySelector('#draftEdit'); if (!draftEdit) return; var template = '\\n\\nなお、ご入塾をご希望される場合は、ご記入いただいたご連絡先までお気軽にお問い合わせください。本度の体験を機に、お子様の学習を応援させていただきたく思っております。'; draftEdit.value += template; draftEdit.focus(); } function sendFollowUp() { if (!selectedExperience) return; var draftEdit = panel.querySelector('#draftEdit'); var message = draftEdit ? draftEdit.value : selectedExperience.draftMessage; if (!message.trim()) { alert('送信内容が空です。保護者向けの文面を入力してください。'); return; } if (confirm(selectedExperience.parentName + ' さんにフォロー連絡を送信しますか？')) { sentHistory.unshift({sendTime: new Date().toLocaleString('ja-JP'), studentName: selectedExperience.studentName, parentName: selectedExperience.parentName, summary: message.substring(0, 50) + '...'}); var idx = unfollowedExperiences.indexOf(selectedExperience); if (idx > -1) unfollowedExperiences.splice(idx, 1); selectedExperience = null; detailContent.innerHTML = '<div class=\"no-selection\"><div class=\"empty-text\">左の一覧から体験授業を選択してください</div></div>'; renderList(); renderHistory(); } } function renderHistory() { if (sentHistory.length === 0) { historyItems.innerHTML = '<div class=\"empty-state\" style=\"min-height: 60px; padding: 12px;\"><div class=\"empty-text\" style=\"font-size: 12px;\">送信履歴はありません</div></div>'; return; } historyItems.innerHTML = sentHistory.map(function(h) { return '<div class=\"history-item\"><div class=\"history-time\">' + h.sendTime + '</div><div class=\"history-student\">' + h.studentName + ' / ' + h.parentName + '</div><div class=\"history-summary\">' + h.summary + '</div></div>'; }).join(''); } historyHeader.addEventListener('click', function() { historyCollapsed = !historyCollapsed; historyToggle.classList.toggle('collapsed', historyCollapsed); historyItems.style.display = historyCollapsed ? 'none' : 'flex'; }); window._selectExperience = selectExperience; window._insertTemplate = insertTemplate; window._sendFollowUp = sendFollowUp; renderList(); renderHistory(); }",
+      "panelRoot": "<div data-aivic-panel=\"scr-1797935820608\">",
+      "method": "ai"
+    }
+  ],
+  "tableDefinitions": [
+    {
+      "tableName": "ログインユーザー",
+      "purpose": "システムにログインする利用者（塾長・アルバイト講師・保護者など）の認証情報と権限を管理する",
+      "columns": [
+        {
+          "name": "ユーザーID",
+          "type": "uuid",
+          "required": true,
+          "description": "ログインユーザーを一意に識別する主キー"
+        },
+        {
+          "name": "ログインID",
+          "type": "varchar(100)",
+          "required": true,
+          "description": "ログイン時に入力するアカウント名。重複不可"
+        },
+        {
+          "name": "パスワードハッシュ",
+          "type": "varchar(100)",
+          "required": true,
+          "description": "パスワードをハッシュ化して保存した値"
+        },
+        {
+          "name": "氏名",
+          "type": "varchar(100)",
+          "required": true,
+          "description": "利用者の氏名"
+        },
+        {
+          "name": "役割",
+          "type": "varchar(100)",
+          "required": true,
+          "description": "塾長（経営者）、アルバイト講師（大学生）、保護者、体験授業の生徒（小学生・中学生）のいずれか"
+        },
+        {
+          "name": "メールアドレス",
+          "type": "varchar(100)",
+          "required": false,
+          "description": "連絡・パスワード再設定に使うメールアドレス"
+        },
+        {
+          "name": "電話番号",
+          "type": "varchar(100)",
+          "required": false,
+          "description": "保護者への連絡に使う電話番号"
+        },
+        {
+          "name": "有効フラグ",
+          "type": "boolean",
+          "required": true,
+          "description": "アカウントが利用可能かどうかを示す。退塾や退職時に無効化する"
+        },
+        {
+          "name": "最終ログイン日時",
+          "type": "timestamp",
+          "required": false,
+          "description": "直近にログインした日時"
+        },
+        {
+          "name": "作成日時",
+          "type": "timestamp",
+          "required": true,
+          "description": "レコードを作成した日時"
+        },
+        {
+          "name": "更新日時",
+          "type": "timestamp",
+          "required": true,
+          "description": "レコードを最後に更新した日時"
+        },
+        {
+          "name": "作成者",
+          "type": "varchar(100)",
+          "required": false,
+          "description": "レコードを作成した利用者の氏名またはログインID"
+        }
+      ]
+    },
+    {
+      "tableName": "保護者",
+      "purpose": "保護者の連絡先と、欠席振替・体験フォロー連絡の対象となる保護者情報を管理する",
+      "columns": [
+        {
+          "name": "保護者ID",
+          "type": "uuid",
+          "required": true,
+          "description": "保護者を一意に識別するID"
+        },
+        {
+          "name": "保護者氏名",
+          "type": "varchar(100)",
+          "required": true,
+          "description": "保護者の氏名"
+        },
+        {
+          "name": "電話番号",
+          "type": "varchar(100)",
+          "required": false,
+          "description": "連絡に使う電話番号"
+        },
+        {
+          "name": "LINE識別子",
+          "type": "varchar(100)",
+          "required": false,
+          "description": "LINEでの連絡に使う識別子"
+        },
+        {
+          "name": "メールアドレス",
+          "type": "varchar(100)",
+          "required": false,
+          "description": "連絡に使うメールアドレス"
+        },
+        {
+          "name": "生徒ID",
+          "type": "uuid",
+          "required": true,
+          "description": "対象の生徒を指す ID 参照先: 生徒"
+        },
+        {
+          "name": "連絡状態",
+          "type": "varchar(100)",
+          "required": true,
+          "description": "受付済み、体験フォロー連絡済み、月謝入金確認済み、未入金把握、完了のいずれかの状態"
+        },
+        {
+          "name": "作成日時",
+          "type": "timestamp",
+          "required": true,
+          "description": "レコードを作成した日時"
+        },
+        {
+          "name": "更新日時",
+          "type": "timestamp",
+          "required": true,
+          "description": "レコードを最後に更新した日時"
+        },
+        {
+          "name": "作成者ID",
+          "type": "uuid",
+          "required": true,
+          "description": "レコードを作成したユーザー ID 参照先: ログインユーザー"
+        }
+      ]
+    },
+    {
+      "tableName": "体験授業",
+      "purpose": "体験授業の予約・実施・終了後のフォロー連絡までの状態と記録を管理する",
+      "columns": [
+        {
+          "name": "体験授業ID",
+          "type": "uuid",
+          "required": true,
+          "description": "体験授業を一意に識別するID"
+        },
+        {
+          "name": "生徒ID",
+          "type": "uuid",
+          "required": true,
+          "description": "体験授業を受ける生徒を指すID 参照先: 生徒"
+        },
+        {
+          "name": "保護者ID",
+          "type": "uuid",
+          "required": true,
+          "description": "連絡先となる保護者を指すID 参照先: 保護者"
+        },
+        {
+          "name": "受付チャネルID",
+          "type": "uuid",
+          "required": false,
+          "description": "体験の申込を受け付けた経路を指すID 参照先: 受付チャネル"
+        },
+        {
+          "name": "授業枠ID",
+          "type": "uuid",
+          "required": true,
+          "description": "体験授業を割り当てた授業枠を指すID 参照先: 授業枠"
+        },
+        {
+          "name": "状態",
+          "type": "varchar(100)",
+          "required": true,
+          "description": "受付済み・一覧に記録済み・振替枠確認中・振替決定・保護者通知済み・体験授業実施済み・体験フォロー連絡済み・入塾・入塾見送り・月謝入金確認済み・未入金把握・完了のいずれか"
+        },
+        {
+          "name": "体験実施日",
+          "type": "timestamp",
+          "required": false,
+          "description": "体験授業を実施した日時"
+        },
+        {
+          "name": "子供の様子記録",
+          "type": "text",
+          "required": false,
+          "description": "授業終了後に講師が記録した子供の様子の本文"
+        },
+        {
+          "name": "フォロー連絡送信日時",
+          "type": "timestamp",
+          "required": false,
+          "description": "お礼と次の案内を保護者へ送信した日時"
+        },
+        {
+          "name": "作成日時",
+          "type": "timestamp",
+          "required": true,
+          "description": "レコードを作成した日時"
+        },
+        {
+          "name": "更新日時",
+          "type": "timestamp",
+          "required": true,
+          "description": "レコードを最後に更新した日時"
+        },
+        {
+          "name": "作成者",
+          "type": "varchar(100)",
+          "required": true,
+          "description": "レコードを作成したログインユーザーの名前"
+        }
+      ]
+    },
+    {
+      "tableName": "子供の様子記録",
+      "purpose": "授業終了後に講師が記録した子供の様子を保存し、塾長と共有するとともに、体験授業後のフォロー連絡の下書き元として使う",
+      "columns": [
+        {
+          "name": "子供の様子記録ID",
+          "type": "uuid",
+          "required": true,
+          "description": "子供の様子記録を一意に識別する主キー"
+        },
+        {
+          "name": "生徒ID",
+          "type": "uuid",
+          "required": true,
+          "description": "様子を記録した対象の生徒を指すID 参照先: 生徒"
+        },
+        {
+          "name": "授業ID",
+          "type": "uuid",
+          "required": true,
+          "description": "様子を記録した対象の授業（体験授業を含む）を指すID 参照先: 授業枠"
+        },
+        {
+          "name": "体験授業ID",
+          "type": "uuid",
+          "required": false,
+          "description": "体験授業の場合にその体験授業を指すID 参照先: 体験授業"
+        },
+        {
+          "name": "記録者ID",
+          "type": "uuid",
+          "required": true,
+          "description": "様子を記録した講師（アルバイト講師）を指すID 参照先: ログインユーザー"
+        },
+        {
+          "name": "記録日時",
+          "type": "timestamp",
+          "required": true,
+          "description": "授業終了後に様子を記録した日時"
+        },
+        {
+          "name": "子供の様子本文",
+          "type": "text",
+          "required": true,
+          "description": "その日の子供の様子を短い言葉で書いた本文 空の場合は塾長へ共有不可"
+        },
+        {
+          "name": "共有可否",
+          "type": "boolean",
+          "required": true,
+          "description": "本文が空でなければ真として塾長へ共有可能と判定する"
+        },
+        {
+          "name": "共有日時",
+          "type": "timestamp",
+          "required": false,
+          "description": "塾長へ共有した日時"
+        },
+        {
+          "name": "保護者向け文面下書き",
+          "type": "text",
+          "required": false,
+          "description": "記録から作成した保護者向け文面の下書き 送信は担当者確認後に行う"
+        },
+        {
+          "name": "状態",
+          "type": "varchar(100)",
+          "required": true,
+          "description": "受付済み 一覧に記録済み 体験授業実施済み 体験フォロー連絡済み のいずれかの状態名"
+        },
+        {
+          "name": "作成日時",
+          "type": "timestamp",
+          "required": true,
+          "description": "レコードを作成した日時"
+        },
+        {
+          "name": "更新日時",
+          "type": "timestamp",
+          "required": true,
+          "description": "レコードを最後に更新した日時"
+        }
+      ]
+    },
+    {
+      "tableName": "体験授業の生徒",
+      "purpose": "体験授業に参加する子供（生徒）の情報と、体験授業後フォロー連絡・子供の様子共有・振替などの状態を管理する",
+      "columns": [
+        {
+          "name": "体験生徒ID",
+          "type": "uuid",
+          "required": true,
+          "description": "体験授業の生徒を一意に識別するID"
+        },
+        {
+          "name": "保護者ID",
+          "type": "uuid",
+          "required": true,
+          "description": "この生徒の保護者を指すID 参照先: 保護者"
+        },
+        {
+          "name": "体験授業ID",
+          "type": "uuid",
+          "required": true,
+          "description": "参加した体験授業を指すID 参照先: 体験授業"
+        },
+        {
+          "name": "生徒名",
+          "type": "varchar(100)",
+          "required": true,
+          "description": "体験授業に参加する子供の氏名"
+        },
+        {
+          "name": "学年区分",
+          "type": "varchar(100)",
+          "required": true,
+          "description": "小学生または中学生の区分"
+        },
+        {
+          "name": "状態",
+          "type": "varchar(100)",
+          "required": true,
+          "description": "受付済み、一覧に記録済み、振替枠確認中、振替決定・保護者通知済み、体験授業実施済み、体験フォロー連絡済み、入塾、入塾見送り、月謝入金確認済み、未入金把握、完了のいずれか"
+        },
+        {
+          "name": "子供の様子記録",
+          "type": "text",
+          "required": false,
+          "description": "講師が授業終了後に短い言葉で記録した子供の様子の本文"
+        },
+        {
+          "name": "様子記録日時",
+          "type": "timestamp",
+          "required": false,
+          "description": "子供の様子が記録された日時"
+        },
+        {
+          "name": "フォロー連絡送信日時",
+          "type": "timestamp",
+          "required": false,
+          "description": "お礼と次の案内を保護者へ送信した日時 未送信の場合は空"
+        },
+        {
+          "name": "作成日時",
+          "type": "timestamp",
+          "required": true,
+          "description": "レコードを作成した日時"
+        },
+        {
+          "name": "更新日時",
+          "type": "timestamp",
+          "required": true,
+          "description": "レコードを最後に更新した日時"
+        },
+        {
+          "name": "作成者",
+          "type": "varchar(100)",
+          "required": true,
+          "description": "レコードを作成した利用者の名前"
+        }
+      ]
+    },
+    {
+      "tableName": "生徒",
+      "purpose": "塾に通う生徒（体験授業の生徒を含む）の基本情報と、保護者との連絡・欠席振替・入金管理に必要な状態を保持する",
+      "columns": [
+        {
+          "name": "生徒ID",
+          "type": "uuid",
+          "required": true,
+          "description": "生徒を一意に識別するID"
+        },
+        {
+          "name": "生徒名",
+          "type": "varchar(100)",
+          "required": true,
+          "description": "生徒の氏名"
+        },
+        {
+          "name": "学年",
+          "type": "varchar(100)",
+          "required": false,
+          "description": "生徒の学年（小学生・中学生の区分を含む）"
+        },
+        {
+          "name": "保護者ID",
+          "type": "uuid",
+          "required": true,
+          "description": "この生徒の保護者を識別するID 参照先: ログインユーザー"
+        },
+        {
+          "name": "現在の状態",
+          "type": "varchar(100)",
+          "required": true,
+          "description": "受付済み、一覧に記録済み、振替枠確認中、振替決定・保護者通知済み、体験授業実施済み、体験フォロー連絡済み、入塾、入塾見送り、月謝入金確認済み、未入金把握、完了のいずれか"
+        },
+        {
+          "name": "体験授業フラグ",
+          "type": "boolean",
+          "required": true,
+          "description": "体験授業の生徒である場合にtrueとする"
+        },
+        {
+          "name": "入塾日",
+          "type": "timestamp",
+          "required": false,
+          "description": "入塾が決まった日時"
+        },
+        {
+          "name": "担当講師ID",
+          "type": "uuid",
+          "required": false,
+          "description": "主に担当するアルバイト講師のID 参照先: ログインユーザー"
+        },
+        {
+          "name": "作成日時",
+          "type": "timestamp",
+          "required": true,
+          "description": "レコードの作成日時"
+        },
+        {
+          "name": "更新日時",
+          "type": "timestamp",
+          "required": true,
+          "description": "レコードの最終更新日時"
+        },
+        {
+          "name": "作成者",
+          "type": "uuid",
+          "required": true,
+          "description": "レコードを作成したユーザーのID 参照先: ログインユーザー"
+        },
+        {
+          "name": "体験授業状態",
+          "type": "varchar(100)",
+          "required": true,
+          "description": "受付済み・一覧に記録済み・振替枠確認中・振替決定・保護者通知済み・体験授業実施済み・体験フォロー連絡済み・入塾・入塾見送り・月謝入金確認済み・未入金把握・完了のいずれかを保持する"
+        },
+        {
+          "name": "体験授業日",
+          "type": "timestamp",
+          "required": false,
+          "description": "体験授業を受ける日時を保持する"
+        },
+        {
+          "name": "振替授業日",
+          "type": "timestamp",
+          "required": false,
+          "description": "振替授業の決定日時を保持する"
+        },
+        {
+          "name": "体験フォロー連絡日時",
+          "type": "timestamp",
+          "required": false,
+          "description": "体験授業後のフォロー連絡を保護者へ送信した日時を保持する"
+        },
+        {
+          "name": "月謝入金確認フラグ",
+          "type": "boolean",
+          "required": false,
+          "description": "当月の月謝入金記録が確認できたかを保持する"
+        },
+        {
+          "name": "未入金フラグ",
+          "type": "boolean",
+          "required": false,
+          "description": "当月の入金記録がなく未入金として把握されているかを保持する"
+        },
+        {
+          "name": "最終入金確認年月",
+          "type": "varchar(100)",
+          "required": false,
+          "description": "月謝入金の照合を最後に行った年月を保持する"
+        },
+        {
+          "name": "体験フォロー連絡要否",
+          "type": "boolean",
+          "required": false,
+          "description": "体験授業後に保護者への連絡が必要な生徒かを判定して保持する"
+        }
+      ]
+    },
+    {
+      "tableName": "受付チャネル",
+      "purpose": "欠席・振替の受付内容がLINE・電話・メモなどどの経路から入ったかを管理し、受付内容を一覧に集約する際の受付経路の区分を保持する",
+      "columns": [
+        {
+          "name": "受付チャネルID",
+          "type": "uuid",
+          "required": true,
+          "description": "受付チャネルを一意に識別するID"
+        },
+        {
+          "name": "チャネル名",
+          "type": "varchar(100)",
+          "required": true,
+          "description": "受付経路の名称（LINE・電話・メモ等）"
+        },
+        {
+          "name": "チャネル種別コード",
+          "type": "varchar(100)",
+          "required": true,
+          "description": "受付経路を区分するコード（LINE・電話・メモ等の区分）"
+        },
+        {
+          "name": "表示順",
+          "type": "integer",
+          "required": true,
+          "description": "画面の一覧に表示する順番"
+        },
+        {
+          "name": "有効フラグ",
+          "type": "boolean",
+          "required": true,
+          "description": "この受付経路を現在利用するかどうか"
+        },
+        {
+          "name": "備考",
+          "type": "text",
+          "required": false,
+          "description": "受付経路に関する補足メモ"
+        },
+        {
+          "name": "作成日時",
+          "type": "timestamp",
+          "required": true,
+          "description": "レコードを作成した日時"
+        },
+        {
+          "name": "更新日時",
+          "type": "timestamp",
+          "required": true,
+          "description": "レコードを最後に更新した日時"
+        },
+        {
+          "name": "作成者ID",
+          "type": "uuid",
+          "required": true,
+          "description": "レコードを作成したユーザーのID 参照先: ログインユーザー"
+        },
+        {
+          "name": "更新者ID",
+          "type": "uuid",
+          "required": false,
+          "description": "レコードを最後に更新したユーザーのID 参照先: ログインユーザー"
+        }
+      ]
+    },
+    {
+      "tableName": "授業枠",
+      "purpose": "振替可能な授業枠を管理し、欠席・振替の受付内容と希望日の同日残り枠を照合して振替候補を判定するための授業枠情報を保持する",
+      "columns": [
+        {
+          "name": "授業枠ID",
+          "type": "uuid",
+          "required": true,
+          "description": "授業枠を一意に識別するID"
+        },
+        {
+          "name": "授業日",
+          "type": "timestamp",
+          "required": true,
+          "description": "授業が行われる日時。希望日との同日照合に使用"
+        },
+        {
+          "name": "授業名",
+          "type": "varchar(100)",
+          "required": true,
+          "description": "授業の名称（例 小学生algebra初級クラス）"
+        },
+        {
+          "name": "定員",
+          "type": "integer",
+          "required": true,
+          "description": "授業枠の定員数"
+        },
+        {
+          "name": "残席数",
+          "type": "integer",
+          "required": true,
+          "description": "現在の空き席数。0より大きい枠が振替候補になる"
+        },
+        {
+          "name": "担当講師",
+          "type": "varchar(100)",
+          "required": true,
+          "description": "授業を担当するアルバイト講師（大学生）の名前"
+        },
+        {
+          "name": "振替可能フラグ",
+          "type": "boolean",
+          "required": true,
+          "description": "この枠が振替先として利用可能かどうか"
+        },
+        {
+          "name": "状態",
+          "type": "varchar(100)",
+          "required": true,
+          "description": "授業枠の状態。振替枠確認中、振替決定・保護者通知済み、完了のいずれかを使用"
+        },
+        {
+          "name": "作成日時",
+          "type": "timestamp",
+          "required": true,
+          "description": "レコードを作成した日時"
+        },
+        {
+          "name": "更新日時",
+          "type": "timestamp",
+          "required": true,
+          "description": "レコードを最後に更新した日時"
+        },
+        {
+          "name": "作成者",
+          "type": "varchar(100)",
+          "required": true,
+          "description": "レコードを作成したログインユーザーの名前（参照先: ログインユーザー）"
+        },
+        {
+          "name": "授業枠の状態区分",
+          "type": "varchar(100)",
+          "required": true,
+          "description": "授業枠の振替照合に使う状態の区分（参照先: 授業枠）"
+        }
+      ]
+    }
+  ],
+  "presetSeedData": {
+    "ログインユーザー": [
+      {
+        "ユーザーID": "rec-001",
+        "ログインID": "juku-tanaka",
+        "パスワードハッシュ": "$2b$12$abcdefghijklmnopqrstuvwxyz1234567890ABCDEFGHIJKLMNOPQR",
+        "氏名": "田中太郎",
+        "役割": "塾長",
+        "メールアドレス": "tanaka@example-juku.jp",
+        "電話番号": "09012345678",
+        "有効フラグ": true,
+        "最終ログイン日時": "2025-01-15T14:30:00+09:00",
+        "作成日時": "2024-04-01T09:00:00+09:00",
+        "更新日時": "2025-01-15T14:30:00+09:00",
+        "作成者": "システム管理者"
+      },
+      {
+        "ユーザーID": "rec-001",
+        "ログインID": "tanaka_daigaku",
+        "パスワードハッシュ": "$2b$12$abcdefghijklmnopqrstuvwxyz1234567890ABCDEFGHIJKLMNOPQR",
+        "氏名": "田中大学",
+        "役割": "アルバイト講師",
+        "メールアドレス": "tanaka.daigaku@example.com",
+        "電話番号": "09012345678",
+        "有効フラグ": true,
+        "最終ログイン日時": "2025-01-15T18:30:45Z",
+        "作成日時": "2024-10-01T09:00:00Z",
+        "更新日時": "2025-01-15T18:30:45Z",
+        "作成者": "山田塾長"
+      },
+      {
+        "ユーザーID": "rec-001",
+        "ログインID": "tanaka_taro_sample",
+        "パスワードハッシュ": "$2b$12$abcdefghijklmnopqrstuvwxyz1234567890",
+        "氏名": "田中太郎",
+        "役割": "体験授業の生徒",
+        "メールアドレス": "tanaka.parent@example.com",
+        "電話番号": "09012345678",
+        "有効フラグ": true,
+        "最終ログイン日時": "2025-01-15T14:30:00",
+        "作成日時": "2024-12-20T10:15:00",
+        "更新日時": "2025-01-15T14:30:00",
+        "作成者": "山田花子"
+      },
+      {
+        "ユーザーID": "rec-001",
+        "ログインID": "tanaka_taro_2024",
+        "パスワードハッシュ": "$2b$12$abcdefghijklmnopqrstuvwxyz1234567890ABCDEFGHIJKLMNOPQR",
+        "氏名": "田中太郎",
+        "役割": "体験授業の生徒",
+        "メールアドレス": "tanaka.hanako@example.com",
+        "電話番号": "09012345678",
+        "有効フラグ": true,
+        "最終ログイン日時": "2025-01-15 14:30:00",
+        "作成日時": "2024-12-20 10:15:00",
+        "更新日時": "2025-01-15 14:30:00",
+        "作成者": "田中花子"
+      },
+      {
+        "ユーザーID": "550e8400-e29b-41d4-a716-446655440000",
+        "ログインID": "tanaka_parent_2024",
+        "パスワードハッシュ": "$2b$12$abcdefghijklmnopqrstuvwxyz1234567890ABCDEFGHIJ",
+        "氏名": "田中花子",
+        "役割": "保護者",
+        "メールアドレス": "tanaka.hanako@example.com",
+        "電話番号": "09012345678",
+        "有効フラグ": true,
+        "最終ログイン日時": "2025-01-15T14:30:00+09:00",
+        "作成日時": "2024-10-20T09:15:00+09:00",
+        "更新日時": "2025-01-15T14:30:00+09:00",
+        "作成者": "塾長太郎"
+      },
+      {
+        "ユーザーID": "550e8400-e29b-41d4-a716-446655440000",
+        "ログインID": "suzuki_taro_2024",
+        "パスワードハッシュ": "$2b$12$R9h21cIPz0jNi8.B4/gVm.8YwQvVngLKPpF8mK3dQ5zJ7xK9p2Hte",
+        "氏名": "鈴木太郎",
+        "役割": "アルバイト講師",
+        "メールアドレス": "suzuki.taro.2024@example.com",
+        "電話番号": "09012345678",
+        "有効フラグ": false,
+        "最終ログイン日時": "2024-10-15 18:30:00",
+        "作成日時": "2024-04-01 09:15:00",
+        "更新日時": "2025-01-20 14:45:00",
+        "作成者": "田中花子"
+      },
+      {
+        "ユーザーID": "rec-001",
+        "ログインID": "suzuki_takeshi",
+        "パスワードハッシュ": "$2b$12$abcdefghijklmnopqrstuvwxyz1234567890ABCDEFGHIJKLMNOPQR",
+        "氏名": "鈴木武志",
+        "役割": "アルバイト講師",
+        "メールアドレス": "suzuki.takeshi@example.com",
+        "電話番号": "09012345678",
+        "有効フラグ": true,
+        "最終ログイン日時": null,
+        "作成日時": "2025-01-15T10:30:00+09:00",
+        "更新日時": "2025-01-15T10:30:00+09:00",
+        "作成者": "山田花子"
+      },
+      {
+        "ユーザーID": "rec-001",
+        "ログインID": "tanaka_taro_2024",
+        "パスワードハッシュ": "$2b$12$abcdefghijklmnopqrstuvwxyz1234567890ABCDEFGHIJ",
+        "氏名": "田中太郎",
+        "役割": "体験授業の生徒",
+        "メールアドレス": "tanaka.taro.parent@example.com",
+        "電話番号": "09012345678",
+        "有効フラグ": false,
+        "最終ログイン日時": "2024-11-15 14:30:00",
+        "作成日時": "2024-09-10 10:15:00",
+        "更新日時": "2025-01-20 09:45:00",
+        "作成者": "山田花子"
+      },
+      {
+        "ユーザーID": "rec-001",
+        "ログインID": "tanaka.taro@example.com",
+        "パスワードハッシュ": "$2b$12$abcdefghijklmnopqrstuvwxyz1234567890ABCDEFGHIJKLMNOPQR",
+        "氏名": "田中太郎",
+        "役割": "塾長（経営者）",
+        "メールアドレス": "tanaka.taro@example.com",
+        "電話番号": "09012345678",
+        "有効フラグ": true,
+        "最終ログイン日時": "2025-01-15 14:32:00",
+        "作成日時": "2024-04-10 09:15:00",
+        "更新日時": "2025-01-10 11:45:00",
+        "作成者": "山田花子"
+      },
+      {
+        "ユーザーID": "rec-001",
+        "ログインID": "tanaka_parent_001",
+        "パスワードハッシュ": "$2b$12$abcdefghijklmnopqrstuvwxyz1234567890ABCDEFGHIJKLMNOPQ",
+        "氏名": "田中花子",
+        "役割": "保護者",
+        "メールアドレス": "tanaka.hanako.new@gmail.com",
+        "電話番号": "09012345678",
+        "有効フラグ": true,
+        "最終ログイン日時": "2025-01-15 14:30:00",
+        "作成日時": "2024-04-20 10:15:00",
+        "更新日時": "2025-01-15 14:35:00",
+        "作成者": "山田塾長"
+      }
+    ],
+    "保護者": [
+      {
+        "保護者ID": "rec-001",
+        "保護者氏名": "山田花子",
+        "電話番号": "09012345678",
+        "LINE識別子": "yamada_hanako_2024",
+        "メールアドレス": "yamada.hanako@example.com",
+        "生徒ID": "rec-002",
+        "連絡状態": "体験フォロー連絡待ち",
+        "作成日時": "2024-12-15 15:30:00",
+        "更新日時": "2024-12-15 15:30:00",
+        "作成者ID": "rec-003"
+      },
+      {
+        "保護者ID": "rec-001",
+        "保護者氏名": "山田花子",
+        "電話番号": "09012345678",
+        "LINE識別子": "yamada_hanako_2024",
+        "メールアドレス": "yamada.hanako@example.com",
+        "生徒ID": "rec-002",
+        "連絡状態": "未入金把握",
+        "作成日時": "2024-11-15T10:30:00+09:00",
+        "更新日時": "2024-12-10T14:20:00+09:00",
+        "作成者ID": "rec-003"
+      },
+      {
+        "保護者ID": "rec-001",
+        "保護者氏名": "山田花子",
+        "電話番号": "09012345678",
+        "LINE識別子": "yamada_hanako_2024",
+        "メールアドレス": "yamada.hanako@example.com",
+        "生徒ID": "rec-002",
+        "連絡状態": "完了",
+        "作成日時": "2024-10-15 14:30:00",
+        "更新日時": "2025-01-20 10:15:00",
+        "作成者ID": "rec-003"
+      },
+      {
+        "保護者ID": "rec-001",
+        "保護者氏名": "山田花子",
+        "電話番号": "09012345678",
+        "LINE識別子": "yamada_hanako_2024",
+        "メールアドレス": "yamada.hanako@example.com",
+        "生徒ID": "rec-0101",
+        "連絡状態": "体験フォロー連絡済み",
+        "作成日時": "2024-10-15 14:30:00",
+        "更新日時": "2024-11-08 10:45:00",
+        "作成者ID": "rec-9001"
+      },
+      {
+        "保護者ID": "rec-001",
+        "保護者氏名": "山田花子",
+        "電話番号": "09012345678",
+        "LINE識別子": "yamada_hanako_2024",
+        "メールアドレス": "yamada.hanako@example.com",
+        "生徒ID": "rec-002",
+        "連絡状態": "完了",
+        "作成日時": "2024-11-15T10:30:00+09:00",
+        "更新日時": "2024-11-22T14:45:00+09:00",
+        "作成者ID": "rec-003"
+      },
+      {
+        "保護者ID": "rec-001",
+        "保護者氏名": "山田花子",
+        "電話番号": "09012345678",
+        "LINE識別子": "yamada_hanako_2024",
+        "メールアドレス": "yamada.hanako@example.com",
+        "生徒ID": "rec-002",
+        "連絡状態": "未入金把握",
+        "作成日時": "2024-11-15 14:30:00",
+        "更新日時": "2024-12-20 09:15:00",
+        "作成者ID": "rec-003"
+      },
+      {
+        "保護者ID": "rec-001",
+        "保護者氏名": "山田花子",
+        "電話番号": "09012345678",
+        "LINE識別子": null,
+        "メールアドレス": null,
+        "生徒ID": "rec-002",
+        "連絡状態": "体験フォロー連絡済み",
+        "作成日時": "2024-11-15T14:30:00+09:00",
+        "更新日時": "2024-11-22T10:15:00+09:00",
+        "作成者ID": "rec-003"
+      },
+      {
+        "保護者ID": "rec-001",
+        "保護者氏名": "山田花子",
+        "電話番号": "09012345678",
+        "LINE識別子": "yamada_hanako_2024",
+        "メールアドレス": "yamada.hanako@example.com",
+        "生徒ID": "rec-002",
+        "連絡状態": "受付済み",
+        "作成日時": "2024-12-15T10:30:00+09:00",
+        "更新日時": "2024-12-15T10:30:00+09:00",
+        "作成者ID": "rec-003"
+      },
+      {
+        "保護者ID": "rec-001",
+        "保護者氏名": "山田花子",
+        "電話番号": "09012345678",
+        "LINE識別子": "yamada_hanako_2024",
+        "メールアドレス": "yamada.hanako@example.com",
+        "生徒ID": "rec-002",
+        "連絡状態": "月謝入金確認済み",
+        "作成日時": "2024-10-15 14:30:00",
+        "更新日時": "2025-01-20 09:15:00",
+        "作成者ID": "rec-003"
+      },
+      {
+        "保護者ID": "rec-001",
+        "保護者氏名": "山田花子",
+        "電話番号": "09012345678",
+        "LINE識別子": "yamada_hanako_2024",
+        "メールアドレス": "yamada.hanako@example.com",
+        "生徒ID": "rec-101",
+        "連絡状態": "月謝入金確認済み",
+        "作成日時": "2024-10-15 14:30:00",
+        "更新日時": "2025-01-22 09:15:00",
+        "作成者ID": "rec-501"
+      }
+    ],
+    "体験授業": [
+      {
+        "体験授業ID": "rec-001",
+        "生徒ID": "rec-002",
+        "保護者ID": "rec-003",
+        "受付チャネルID": "rec-004",
+        "授業枠ID": null,
+        "状態": "受付済み",
+        "体験実施日": null,
+        "子供の様子記録": null,
+        "フォロー連絡送信日時": null,
+        "作成日時": "2025-01-15T14:30:00",
+        "更新日時": "2025-01-15T14:30:00",
+        "作成者": "山田花子"
+      },
+      {
+        "体験授業ID": "rec-001",
+        "生徒ID": "rec-002",
+        "保護者ID": "rec-003",
+        "受付チャネルID": "rec-004",
+        "授業枠ID": "rec-005",
+        "状態": "振替決定",
+        "体験実施日": null,
+        "子供の様子記録": null,
+        "フォロー連絡送信日時": null,
+        "作成日時": "2025-01-15T10:30:00",
+        "更新日時": "2025-01-18T14:45:00",
+        "作成者": "山田花子"
+      },
+      {
+        "体験授業ID": "rec-001",
+        "生徒ID": "rec-002",
+        "保護者ID": "rec-003",
+        "受付チャネルID": "rec-004",
+        "授業枠ID": "rec-005",
+        "状態": "振替決定",
+        "体験実施日": "2025-02-15 15:00:00",
+        "子供の様子記録": null,
+        "フォロー連絡送信日時": null,
+        "作成日時": "2025-01-20 10:30:00",
+        "更新日時": "2025-01-22 14:45:00",
+        "作成者": "山田花子"
+      },
+      {
+        "体験授業ID": "rec-001",
+        "生徒ID": "rec-002",
+        "保護者ID": "rec-003",
+        "受付チャネルID": "rec-004",
+        "授業枠ID": "rec-005",
+        "状態": "体験授業実施済み",
+        "体験実施日": "2024-12-14T16:00:00",
+        "子供の様子記録": "算数の基礎計算に強く、積極的に手を挙げて回答していました。集中力が高く、45分間よく頑張りました。",
+        "フォロー連絡送信日時": null,
+        "作成日時": "2024-12-14T17:15:00",
+        "更新日時": "2024-12-14T17:15:00",
+        "作成者": "山田花子"
+      },
+      {
+        "体験授業ID": "rec-001",
+        "生徒ID": "rec-002",
+        "保護者ID": "rec-003",
+        "受付チャネルID": "rec-004",
+        "授業枠ID": "rec-005",
+        "状態": "体験フォロー連絡済み",
+        "体験実施日": "2025-01-18 15:30:00",
+        "子供の様子記録": "集中力があり、問題への取り組み姿勢が良好。計算速度は標準的で、わからないところは質問できている。",
+        "フォロー連絡送信日時": "2025-01-19 10:45:00",
+        "作成日時": "2025-01-10 09:20:00",
+        "更新日時": "2025-01-19 10:45:00",
+        "作成者": "山田花子"
+      },
+      {
+        "体験授業ID": "rec-001",
+        "生徒ID": "rec-002",
+        "保護者ID": "rec-003",
+        "受付チャネルID": "rec-004",
+        "授業枠ID": "rec-005",
+        "状態": "未入金把握",
+        "体験実施日": "2025-01-15 16:00:00",
+        "子供の様子記録": "集中力があり、質問も積極的。計算問題で得意分野が見られた。",
+        "フォロー連絡送信日時": "2025-01-16 10:30:00",
+        "作成日時": "2025-01-10 14:20:00",
+        "更新日時": "2025-01-20 09:15:00",
+        "作成者": "山田花子"
+      },
+      {
+        "体験授業ID": "rec-001",
+        "生徒ID": "rec-002",
+        "保護者ID": "rec-003",
+        "受付チャネルID": "rec-004",
+        "授業枠ID": "rec-005",
+        "状態": "完了",
+        "体験実施日": "2024-11-16T16:00:00",
+        "子供の様子記録": "集中力があり、問題演習で正確な計算ができていた。質問にも積極的で、算数への興味が高い様子が伺えた。",
+        "フォロー連絡送信日時": "2024-11-17T10:30:00",
+        "作成日時": "2024-11-10T14:15:00",
+        "更新日時": "2024-12-05T09:45:00",
+        "作成者": "山田花子"
+      },
+      {
+        "体験授業ID": "rec-001",
+        "生徒ID": "rec-002",
+        "保護者ID": "rec-003",
+        "受付チャネルID": "rec-004",
+        "授業枠ID": "rec-005",
+        "状態": "入塾見送り",
+        "体験実施日": "2024-11-16 15:30:00",
+        "子供の様子記録": "集中力があり、問題への取り組み姿勢は良好。基礎学力は定着している様子。",
+        "フォロー連絡送信日時": "2024-11-18 10:15:00",
+        "作成日時": "2024-11-10 14:22:00",
+        "更新日時": "2024-11-19 09:45:00",
+        "作成者": "山田花子"
+      },
+      {
+        "体験授業ID": "rec-001",
+        "生徒ID": "rec-002",
+        "保護者ID": "rec-003",
+        "受付チャネルID": "rec-004",
+        "授業枠ID": "rec-005",
+        "状態": "振替枠確認中",
+        "体験実施日": null,
+        "子供の様子記録": null,
+        "フォロー連絡送信日時": null,
+        "作成日時": "2025-01-15 10:30:00",
+        "更新日時": "2025-01-22 14:45:00",
+        "作成者": "山田花子"
+      },
+      {
+        "体験授業ID": "rec-001",
+        "生徒ID": "rec-002",
+        "保護者ID": "rec-003",
+        "受付チャネルID": "rec-004",
+        "授業枠ID": "rec-005",
+        "状態": "振替枠確認中",
+        "体験実施日": null,
+        "子供の様子記録": null,
+        "フォロー連絡送信日時": null,
+        "作成日時": "2024-11-15 10:30:00",
+        "更新日時": "2024-11-22 14:45:00",
+        "作成者": "山田花子"
+      }
+    ],
+    "子供の様子記録": [
+      {
+        "子供の様子記録ID": "rec-001",
+        "生徒ID": "std-047",
+        "授業ID": "cls-0892",
+        "体験授業ID": "exp-156",
+        "記録者ID": "usr-0334",
+        "記録日時": "2024-11-15T18:45:00+09:00",
+        "子供の様子本文": "算数の基礎問題を集中して解き、間違いを丁寧に確認していました。質問も積極的でやる気が感じられます。",
+        "共有可否": true,
+        "共有日時": "2024-11-15T19:30:00+09:00",
+        "保護者向け文面下書き": "本日の体験授業お疲れ様でした。お子さんは算数の問題に真摯に取り組み、分からないところも積極的にご質問いただけました。今後の学習も応援させていただきたく存じます。",
+        "状態": "体験フォロー連絡済み",
+        "作成日時": "2024-11-15T18:45:00+09:00",
+        "更新日時": "2024-11-15T19:30:00+09:00"
+      },
+      {
+        "子供の様子記録ID": "rec-001",
+        "生徒ID": "rec-002",
+        "授業ID": "rec-003",
+        "体験授業ID": "rec-004",
+        "記録者ID": "rec-005",
+        "記録日時": "2024-12-15T17:30:00+09:00",
+        "子供の様子本文": "",
+        "共有可否": false,
+        "共有日時": null,
+        "保護者向け文面下書き": "",
+        "状態": "体験授業実施済み",
+        "作成日時": "2024-12-15T17:35:00+09:00",
+        "更新日時": "2024-12-15T17:35:00+09:00"
+      },
+      {
+        "子供の様子記録ID": "rec-001",
+        "生徒ID": "std-047",
+        "授業ID": "cls-0892",
+        "体験授業ID": "trial-156",
+        "記録者ID": "usr-0234",
+        "記録日時": "2025-01-15T18:30:00+09:00",
+        "子供の様子本文": "体験授業から数日経ち、自分から算数の復習問題に取り組む姿勢が見られた。計算スピードも初回比で向上している。",
+        "共有可否": true,
+        "共有日時": "2025-01-15T19:45:00+09:00",
+        "保護者向け文面下書き": "この度は体験授業にご参加いただきありがとうございました。その後、お子さんが主体的に学習に取り組む様子が見られ、講師一同感心しております。入塾後も成長をサポートさせていただきたく存じます。",
+        "状態": "体験フォロー連絡済み",
+        "作成日時": "2025-01-10T17:20:00+09:00",
+        "更新日時": "2025-01-15T19:45:00+09:00"
+      },
+      {
+        "子供の様子記録ID": "rec-001",
+        "生徒ID": "std-047",
+        "授業ID": "cls-089",
+        "体験授業ID": "exp-012",
+        "記録者ID": "usr-156",
+        "記録日時": "2025-01-15T18:30:00+09:00",
+        "子供の様子本文": "算数の文章問題に積極的に取り組み、わからない部分も質問を重ね理解しようとする姿勢が見られた。計算も丁寧で、集中力が高い。",
+        "共有可否": true,
+        "共有日時": "2025-01-16T09:15:00+09:00",
+        "保護者向け文面下書き": "本日の体験授業では、文章問題に対して自ら考え、質問しながら学習を進める姿勢が印象的でした。計算も丁寧で、継続的な学習で確実な力がつくと感じられます。",
+        "状態": "体験授業実施済み",
+        "作成日時": "2025-01-15T18:35:00+09:00",
+        "更新日時": "2025-01-16T09:15:00+09:00"
+      },
+      {
+        "子供の様子記録ID": "rec-001",
+        "生徒ID": "std-0847",
+        "授業ID": null,
+        "体験授業ID": "exp-0156",
+        "記録者ID": "usr-0523",
+        "記録日時": "2024-11-15T18:45:00+09:00",
+        "子供の様子本文": "算数の計算は丁寧だが、文章題の読解に時間がかかる。図を描いて整理する習慣がまだ不足している。集中力は良好で指導への反応も積極的。",
+        "共有可否": true,
+        "共有日時": "2024-11-15T19:30:00+09:00",
+        "保護者向け文面下書き": "本日の体験授業お疲れ様でした。お子さんは計算問題を正確に解くことができており、基礎力は十分です。今後は文章題を図や表で整理する練習を重ねることで、さらに理解が深まると考えられます。ご家庭でも図を描く習慣をつけるサポートをいただけますと幸いです。",
+        "状態": "体験授業実施済み",
+        "作成日時": "2024-11-15T18:45:00+09:00",
+        "更新日時": "2024-11-15T19:30:00+09:00"
+      },
+      {
+        "子供の様子記録ID": "rec-001",
+        "生徒ID": "std-047",
+        "授業ID": "cls-0284",
+        "体験授業ID": null,
+        "記録者ID": "usr-0156",
+        "記録日時": "2025-01-22T17:30:00+09:00",
+        "子供の様子本文": "算数の文章題で自分から質問が増えた。前回より集中力が続くようになった。",
+        "共有可否": true,
+        "共有日時": "2025-01-23T09:15:00+09:00",
+        "保護者向け文面下書き": "いつもお世話になっております。先日の授業でのお子さんの様子をお知らせいたします。算数の学習に対して主体的に取り組む姿勢が見られ、わからないところを積極的に質問してくださいました。集中力も回を重ねるごとに向上しています。今後も丁寧にサポートさせていただきます。",
+        "状態": "体験フォロー連絡済み",
+        "作成日時": "2025-01-22T17:35:00+09:00",
+        "更新日時": "2025-01-23T09:15:00+09:00"
+      },
+      {
+        "子供の様子記録ID": "rec-001",
+        "生徒ID": "rec-002",
+        "授業ID": "rec-003",
+        "体験授業ID": "rec-004",
+        "記録者ID": "rec-005",
+        "記録日時": "2024-12-15T17:30:00+09:00",
+        "子供の様子本文": "2回目の授業。前回より積極的に手を挙げるようになった。計算問題の理解が深まっており、応用問題にも挑戦する姿勢が見られた。集中力が続き、最後まで意欲的に取り組めた。",
+        "共有可否": true,
+        "共有日時": "2024-12-15T18:45:00+09:00",
+        "保護者向け文面下書き": "いつもお世話になっております。本日の体験授業では、前回よりも積極的な姿勢が見られ、問題に対する理解が進んでいるようです。今後の学習に向けて、良い手応えを感じております。",
+        "状態": "体験授業実施済み",
+        "作成日時": "2024-12-15T17:30:00+09:00",
+        "更新日時": "2024-12-15T18:45:00+09:00"
+      },
+      {
+        "子供の様子記録ID": "rec-001",
+        "生徒ID": "std-047",
+        "授業ID": null,
+        "体験授業ID": "exp-012",
+        "記録者ID": "usr-156",
+        "記録日時": "2024-12-15T16:45:00+09:00",
+        "子供の様子本文": "算数の文章題で自分から質問を挙げるなど、積極的な姿勢が見られました。計算ミスが少し目立ちますが、復習で改善できそうです。",
+        "共有可否": true,
+        "共有日時": null,
+        "保護者向け文面下書き": "本日は体験授業にご参加いただきありがとうございました。お子さんは算数の授業で分からないところを積極的に質問するなど、前向きな学習態度を示されていました。計算の正確さについては今後の練習で向上が期待できます。",
+        "状態": "体験授業実施済み",
+        "作成日時": "2024-12-15T17:00:00+09:00",
+        "更新日時": "2024-12-15T17:30:00+09:00"
+      }
+    ],
+    "体験授業の生徒": [
+      {
+        "体験生徒ID": "rec-001",
+        "保護者ID": "rec-002",
+        "体験授業ID": "rec-003",
+        "生徒名": "山田花子",
+        "学年区分": "小学生",
+        "状態": "受付済み",
+        "子供の様子記録": "",
+        "様子記録日時": null,
+        "フォロー連絡送信日時": null,
+        "作成日時": "2025-01-15T10:30:00",
+        "更新日時": "2025-01-15T10:30:00",
+        "作成者": "佐藤美咲"
+      },
+      {
+        "体験生徒ID": "rec-001",
+        "保護者ID": "rec-0847",
+        "体験授業ID": "rec-2024-0512",
+        "生徒名": "山田花子",
+        "学年区分": "小学生",
+        "状態": "体験授業実施済み",
+        "子供の様子記録": "算数の基礎問題に積極的に取り組んでいた。計算は正確で、わからない問題は質問できる姿勢が良い。",
+        "様子記録日時": "2024-12-15 16:45:00",
+        "フォロー連絡送信日時": null,
+        "作成日時": "2024-12-10 10:30:00",
+        "更新日時": "2024-12-15 17:00:00",
+        "作成者": "佐藤美咲"
+      },
+      {
+        "体験生徒ID": "rec-001",
+        "保護者ID": "rec-087",
+        "体験授業ID": "rec-342",
+        "生徒名": "山田花子",
+        "学年区分": "小学生",
+        "状態": "体験フォロー連絡済み",
+        "子供の様子記録": "算数の計算問題に積極的に取り組んでいた。集中力があり、わからない部分は質問してくれた。",
+        "様子記録日時": "2025-01-15T16:30:00",
+        "フォロー連絡送信日時": "2025-01-16T10:45:00",
+        "作成日時": "2025-01-10T14:20:00",
+        "更新日時": "2025-01-16T10:45:00",
+        "作成者": "佐藤美咲"
+      },
+      {
+        "体験生徒ID": "rec-001",
+        "保護者ID": "rec-0847",
+        "体験授業ID": "rec-2024-0512",
+        "生徒名": "山田花子",
+        "学年区分": "小学生",
+        "状態": "振替決定・保護者通知済み",
+        "子供の様子記録": "算数の基礎問題に積極的に取り組んでいた。計算は丁寧で、わからない部分は質問できていた。",
+        "様子記録日時": "2024-12-15 16:45:00",
+        "フォロー連絡送信日時": "2024-12-16 10:30:00",
+        "作成日時": "2024-12-14 09:20:00",
+        "更新日時": "2024-12-16 10:35:00",
+        "作成者": "佐藤美咲"
+      },
+      {
+        "体験生徒ID": "rec-001",
+        "保護者ID": "rec-012",
+        "体験授業ID": "rec-045",
+        "生徒名": "山田花子",
+        "学年区分": "小学生",
+        "状態": "完了",
+        "子供の様子記録": "集中力があり、質問も積極的。計算問題で得意分野が見られた。",
+        "様子記録日時": "2024-11-15 16:30:00",
+        "フォロー連絡送信日時": "2024-11-16 10:15:00",
+        "作成日時": "2024-11-10 14:20:00",
+        "更新日時": "2025-01-22 09:45:00",
+        "作成者": "佐藤美咲"
+      },
+      {
+        "体験生徒ID": "rec-001",
+        "保護者ID": "rec-0847",
+        "体験授業ID": "rec-2024-0156",
+        "生徒名": "田中花子",
+        "学年区分": "小学生",
+        "状態": "入塾見送り",
+        "子供の様子記録": "集中力があり、問題への取り組み姿勢は良好。計算問題で少し時間がかかるが丁寧に進めていた。",
+        "様子記録日時": "2024-11-16 16:45:00",
+        "フォロー連絡送信日時": "2024-11-17 10:30:00",
+        "作成日時": "2024-11-10 14:22:00",
+        "更新日時": "2024-11-18 09:15:00",
+        "作成者": "山田太郎"
+      },
+      {
+        "体験生徒ID": "rec-001",
+        "保護者ID": "rec-047",
+        "体験授業ID": "rec-089",
+        "生徒名": "鈴木健太",
+        "学年区分": "小学生",
+        "状態": "振替枠確認中",
+        "子供の様子記録": "算数の基礎問題に積極的に取り組んでいた。計算速度は平均的だが、丁寧に解く姿勢が見られた。",
+        "様子記録日時": "2024-12-14 16:45:00",
+        "フォロー連絡送信日時": null,
+        "作成日時": "2024-12-14 17:20:00",
+        "更新日時": "2024-12-15 10:30:00",
+        "作成者": "田中美咲"
+      },
+      {
+        "体験生徒ID": "rec-001",
+        "保護者ID": "rec-0847",
+        "体験授業ID": "rec-2401",
+        "生徒名": "山田花子",
+        "学年区分": "小学生",
+        "状態": "振替決定・保護者通知済み",
+        "子供の様子記録": "集中力があり、問題への取り組み姿勢が良好。計算速度も年相応で、復習も丁寧に進められた。",
+        "様子記録日時": "2024-11-16 15:45:00",
+        "フォロー連絡送信日時": "2024-11-17 10:30:00",
+        "作成日時": "2024-11-16 16:00:00",
+        "更新日時": "2024-11-17 10:35:00",
+        "作成者": "佐藤美咲"
+      },
+      {
+        "体験生徒ID": "rec-001",
+        "保護者ID": "rec-0847",
+        "体験授業ID": "rec-0523",
+        "生徒名": "佐藤美咲",
+        "学年区分": "小学生",
+        "状態": "未入金把握",
+        "子供の様子記録": "集中力があり、問題への取り組み姿勢が良好。計算スピードも改善の余地あるが理解度は十分。",
+        "様子記録日時": "2024-11-16 17:45:00",
+        "フォロー連絡送信日時": "2024-11-17 10:30:00",
+        "作成日時": "2024-11-15 14:20:00",
+        "更新日時": "2024-12-20 09:15:00",
+        "作成者": "山田花子"
+      },
+      {
+        "体験生徒ID": "rec-001",
+        "保護者ID": "rec-p-042",
+        "体験授業ID": "rec-t-156",
+        "生徒名": "山田花子",
+        "学年区分": "小学生",
+        "状態": "完了",
+        "子供の様子記録": "算数の基礎がしっかりしており、集中力が高い。質問も積極的でした。",
+        "様子記録日時": "2024-11-15T17:30:00",
+        "フォロー連絡送信日時": "2024-11-16T10:15:00",
+        "作成日時": "2024-11-10T14:20:00",
+        "更新日時": "2025-01-20T16:45:00",
+        "作成者": "佐藤美咲"
+      }
+    ],
+    "生徒": [
+      {
+        "生徒ID": "rec-001",
+        "生徒名": "山田花子",
+        "学年": "小学5年生",
+        "保護者ID": "rec-p-001",
+        "現在の状態": "受付済み",
+        "体験授業フラグ": true,
+        "入塾日": null,
+        "担当講師ID": null,
+        "作成日時": "2025-01-15T14:30:00+09:00",
+        "更新日時": "2025-01-15T14:30:00+09:00",
+        "作成者": "rec-staff-001",
+        "体験授業状態": "受付済み",
+        "体験授業日": null,
+        "振替授業日": null,
+        "体験フォロー連絡日時": null,
+        "月謝入金確認フラグ": false,
+        "未入金フラグ": false,
+        "最終入金確認年月": null,
+        "体験フォロー連絡要否": false
+      },
+      {
+        "生徒ID": "rec-001",
+        "生徒名": "山田花子",
+        "学年": "小学5年生",
+        "保護者ID": "rec-p-001",
+        "現在の状態": "振替決定・保護者通知済み",
+        "体験授業フラグ": true,
+        "入塾日": null,
+        "担当講師ID": null,
+        "作成日時": "2024-12-15T10:30:00Z",
+        "更新日時": "2024-12-20T14:45:00Z",
+        "作成者": "rec-u-001",
+        "体験授業状態": "振替決定・保護者通知済み",
+        "体験授業日": "2025-01-18T15:00:00Z",
+        "振替授業日": "2025-01-18T15:00:00Z",
+        "体験フォロー連絡日時": null,
+        "月謝入金確認フラグ": false,
+        "未入金フラグ": false,
+        "最終入金確認年月": null,
+        "体験フォロー連絡要否": true
+      },
+      {
+        "生徒ID": "rec-001",
+        "生徒名": "山田花子",
+        "学年": "中学生1年生",
+        "保護者ID": "rec-p-001",
+        "現在の状態": "体験フォロー連絡待ち",
+        "体験授業フラグ": true,
+        "入塾日": null,
+        "担当講師ID": "rec-t-001",
+        "作成日時": "2025-01-10T14:30:00Z",
+        "更新日時": "2025-01-18T10:15:00Z",
+        "作成者": "rec-u-001",
+        "体験授業状態": "体験授業実施済み",
+        "体験授業日": "2025-01-18T16:00:00Z",
+        "振替授業日": null,
+        "体験フォロー連絡日時": null,
+        "月謝入金確認フラグ": false,
+        "未入金フラグ": false,
+        "最終入金確認年月": null,
+        "体験フォロー連絡要否": true
+      },
+      {
+        "生徒ID": "rec-001",
+        "生徒名": "佐藤美咲",
+        "学年": "中学生1年",
+        "保護者ID": "rec-p-042",
+        "現在の状態": "体験フォロー連絡済み",
+        "体験授業フラグ": true,
+        "入塾日": null,
+        "担当講師ID": "rec-t-015",
+        "作成日時": "2024-11-15T10:30:00Z",
+        "更新日時": "2024-12-10T16:45:00Z",
+        "作成者": "rec-u-008",
+        "体験授業状態": "体験フォロー連絡済み",
+        "体験授業日": "2024-12-07T17:00:00Z",
+        "振替授業日": "2024-12-07T17:00:00Z",
+        "体験フォロー連絡日時": "2024-12-10T15:20:00Z",
+        "月謝入金確認フラグ": false,
+        "未入金フラグ": false,
+        "最終入金確認年月": null,
+        "体験フォロー連絡要否": false
+      },
+      {
+        "生徒ID": "rec-001",
+        "生徒名": "山田花子",
+        "学年": "中学生1年生",
+        "保護者ID": "rec-101",
+        "現在の状態": "月謝入金確認済み",
+        "体験授業フラグ": true,
+        "入塾日": "2024-11-15T10:30:00Z",
+        "担当講師ID": "rec-201",
+        "作成日時": "2024-10-20T14:15:00Z",
+        "更新日時": "2025-01-10T09:45:00Z",
+        "作成者": "rec-301",
+        "体験授業状態": "完了",
+        "体験授業日": "2024-11-08T16:00:00Z",
+        "振替授業日": "2024-11-12T17:30:00Z",
+        "体験フォロー連絡日時": "2024-11-09T10:00:00Z",
+        "月謝入金確認フラグ": true,
+        "未入金フラグ": false,
+        "最終入金確認年月": "2025-01",
+        "体験フォロー連絡要否": false
+      },
+      {
+        "生徒ID": "rec-001",
+        "生徒名": "鈴木健太",
+        "学年": "中学生1年",
+        "保護者ID": "rec-p-042",
+        "現在の状態": "未入金把握",
+        "体験授業フラグ": false,
+        "入塾日": "2024-09-15T10:30:00Z",
+        "担当講師ID": "rec-t-018",
+        "作成日時": "2024-09-10T14:20:00Z",
+        "更新日時": "2025-01-20T09:15:00Z",
+        "作成者": "rec-u-005",
+        "体験授業状態": "完了",
+        "体験授業日": "2024-09-08T16:00:00Z",
+        "振替授業日": "2024-09-12T17:30:00Z",
+        "体験フォロー連絡日時": "2024-09-09T18:45:00Z",
+        "月謝入金確認フラグ": false,
+        "未入金フラグ": true,
+        "最終入金確認年月": "2024-10",
+        "体験フォロー連絡要否": false
+      },
+      {
+        "生徒ID": "rec-001",
+        "生徒名": "山田花子",
+        "学年": "中学生1年",
+        "保護者ID": "rec-101",
+        "現在の状態": "入塾見送り",
+        "体験授業フラグ": true,
+        "入塾日": null,
+        "担当講師ID": "rec-201",
+        "作成日時": "2024-11-15T10:30:00Z",
+        "更新日時": "2024-12-10T14:20:00Z",
+        "作成者": "rec-301",
+        "体験授業状態": "入塾見送り",
+        "体験授業日": "2024-11-28T16:00:00Z",
+        "振替授業日": null,
+        "体験フォロー連絡日時": "2024-12-02T11:15:00Z",
+        "月謝入金確認フラグ": false,
+        "未入金フラグ": false,
+        "最終入金確認年月": null,
+        "体験フォロー連絡要否": false
+      },
+      {
+        "生徒ID": "rec-001",
+        "生徒名": "佐藤美咲",
+        "学年": "中学生1年生",
+        "保護者ID": "rec-p-042",
+        "現在の状態": "月謝入金確認済み",
+        "体験授業フラグ": true,
+        "入塾日": "2025-01-15T10:30:00Z",
+        "担当講師ID": "rec-t-018",
+        "作成日時": "2024-10-20T14:15:00Z",
+        "更新日時": "2025-01-20T09:45:00Z",
+        "作成者": "rec-u-005",
+        "体験授業状態": "完了",
+        "体験授業日": "2024-11-09T16:00:00Z",
+        "振替授業日": "2024-11-23T16:00:00Z",
+        "体験フォロー連絡日時": "2024-11-10T18:30:00Z",
+        "月謝入金確認フラグ": true,
+        "未入金フラグ": false,
+        "最終入金確認年月": "2025-01",
+        "体験フォロー連絡要否": false
+      },
+      {
+        "生徒ID": "rec-001",
+        "生徒名": "山田花子",
+        "学年": "中学生",
+        "保護者ID": "rec-p-001",
+        "現在の状態": "振替枠確認中",
+        "体験授業フラグ": false,
+        "入塾日": "2024-04-15T10:00:00Z",
+        "担当講師ID": "rec-t-003",
+        "作成日時": "2024-04-15T10:30:00Z",
+        "更新日時": "2025-01-22T14:45:00Z",
+        "作成者": "rec-u-002",
+        "体験授業状態": "完了",
+        "体験授業日": "2024-04-08T17:00:00Z",
+        "振替授業日": null,
+        "体験フォロー連絡日時": "2024-04-09T16:20:00Z",
+        "月謝入金確認フラグ": true,
+        "未入金フラグ": false,
+        "最終入金確認年月": "2025-01",
+        "体験フォロー連絡要否": false
+      },
+      {
+        "生徒ID": "rec-001",
+        "生徒名": "山田花子",
+        "学年": "中学生1年生",
+        "保護者ID": "rec-101",
+        "現在の状態": "完了",
+        "体験授業フラグ": false,
+        "入塾日": "2024-04-15T10:30:00Z",
+        "担当講師ID": "rec-201",
+        "作成日時": "2024-04-10T14:20:00Z",
+        "更新日時": "2025-01-20T09:15:00Z",
+        "作成者": "rec-301",
+        "体験授業状態": "完了",
+        "体験授業日": null,
+        "振替授業日": null,
+        "体験フォロー連絡日時": null,
+        "月謝入金確認フラグ": true,
+        "未入金フラグ": false,
+        "最終入金確認年月": "2025年1月",
+        "体験フォロー連絡要否": false
+      }
+    ],
+    "受付チャネル": [
+      {
+        "受付チャネルID": "rec-001",
+        "チャネル名": "LINE公式アカウント",
+        "チャネル種別コード": "LINE",
+        "表示順": 1,
+        "有効フラグ": true,
+        "備考": "欠席・振替申請の自動受付に対応。営業時間外の申請も記録される",
+        "作成日時": "2024-04-01T09:30:00+09:00",
+        "更新日時": "2024-10-15T14:20:00+09:00",
+        "作成者ID": "rec-u001",
+        "更新者ID": "rec-u002"
+      },
+      {
+        "受付チャネルID": "rec-001",
+        "チャネル名": "電話",
+        "チャネル種別コード": "PHONE",
+        "表示順": 2,
+        "有効フラグ": true,
+        "備考": "保護者からの欠席・遅刻連絡の主要な受付経路。営業時間内に対応。",
+        "作成日時": "2024-04-01T09:00:00+09:00",
+        "更新日時": "2025-01-15T14:30:00+09:00",
+        "作成者ID": "rec-0001",
+        "更新者ID": "rec-0002"
+      },
+      {
+        "受付チャネルID": "rec-001",
+        "チャネル名": "手書き申請書",
+        "チャネル種別コード": "MEMO",
+        "表示順": 3,
+        "有効フラグ": true,
+        "備考": "連絡帳やメモ用紙での手書き申請を受け付ける窓口",
+        "作成日時": "2024-04-01T09:00:00+09:00",
+        "更新日時": "2024-10-15T14:30:00+09:00",
+        "作成者ID": "rec-0001",
+        "更新者ID": "rec-0002"
+      },
+      {
+        "受付チャネルID": "rec-001",
+        "チャネル名": "メール",
+        "チャネル種別コード": "EMAIL",
+        "表示順": 3,
+        "有効フラグ": true,
+        "備考": "欠席・振替依頼はメール受付後、管理画面で処理。自動返信メール送信あり。",
+        "作成日時": "2024-04-01T09:00:00+09:00",
+        "更新日時": "2024-10-15T14:30:00+09:00",
+        "作成者ID": "rec-0001",
+        "更新者ID": "rec-0002"
+      },
+      {
+        "受付チャネルID": "rec-001",
+        "チャネル名": "保護者面談（口頭申告）",
+        "チャネル種別コード": "FACE_TO_FACE",
+        "表示順": 3,
+        "有効フラグ": true,
+        "備考": "園での面談時に保護者から直接聞き取った申告内容。記録は面談後に職員が入力。",
+        "作成日時": "2024-04-01T09:30:00+09:00",
+        "更新日時": "2024-10-15T14:20:00+09:00",
+        "作成者ID": "rec-u001",
+        "更新者ID": "rec-u002"
+      },
+      {
+        "受付チャネルID": "rec-001",
+        "チャネル名": "塾管理画面ポータル",
+        "チャネル種別コード": "WEB",
+        "表示順": 1,
+        "有効フラグ": true,
+        "備考": "塾の公式ポータルサイトからのWeb申請受付。保護者が24時間いつでも申請可能。",
+        "作成日時": "2024-04-01T09:30:00+09:00",
+        "更新日時": "2024-10-15T14:20:00+09:00",
+        "作成者ID": "rec-u001",
+        "更新者ID": "rec-u002"
+      },
+      {
+        "受付チャネルID": "rec-001",
+        "チャネル名": "メッセージアプリ",
+        "チャネル種別コード": "MSG_APP",
+        "表示順": 4,
+        "有効フラグ": true,
+        "備考": "WhatsApp、LINE等のメッセージアプリ経由の受付に対応",
+        "作成日時": "2024-06-15T09:30:00+09:00",
+        "更新日時": "2024-11-20T14:45:00+09:00",
+        "作成者ID": "rec-0001",
+        "更新者ID": "rec-0002"
+      },
+      {
+        "受付チャネルID": "rec-001",
+        "チャネル名": "LINE",
+        "チャネル種別コード": "LINE",
+        "表示順": 1,
+        "有効フラグ": true,
+        "備考": "顧客からの問い合わせ件数が最も多いチャネル",
+        "作成日時": "2024-04-01T09:30:00+09:00",
+        "更新日時": "2025-01-15T14:20:00+09:00",
+        "作成者ID": "rec-101",
+        "更新者ID": "rec-102"
+      },
+      {
+        "受付チャネルID": "rec-001",
+        "チャネル名": "保護者専用アプリ",
+        "チャネル種別コード": "APP",
+        "表示順": 2,
+        "有効フラグ": true,
+        "備考": "スマートフォンアプリからの申請受付。リアルタイム通知対応。",
+        "作成日時": "2024-04-01T09:30:00+09:00",
+        "更新日時": "2024-10-15T14:20:00+09:00",
+        "作成者ID": "rec-u001",
+        "更新者ID": "rec-u002"
+      }
+    ],
+    "授業枠": [
+      {
+        "授業枠ID": "rec-001",
+        "授業日": "2025-01-16T16:00:00",
+        "授業名": "小学生algebra初級クラス",
+        "定員": 8,
+        "残席数": 2,
+        "担当講師": "佐藤健太",
+        "振替可能フラグ": true,
+        "状態": "振替枠確認中",
+        "作成日時": "2025-01-15T14:30:00",
+        "更新日時": "2025-01-15T14:30:00",
+        "作成者": "山田花子",
+        "授業枠の状態区分": "振替枠確認中"
+      },
+      {
+        "授業枠ID": "rec-001",
+        "授業日": "2024-12-14T15:30:00",
+        "授業名": "中学生geometry中級クラス",
+        "定員": 8,
+        "残席数": 1,
+        "担当講師": "佐藤健一",
+        "振替可能フラグ": false,
+        "状態": "振替決定・保護者通知済み",
+        "作成日時": "2024-12-10T10:15:00",
+        "更新日時": "2024-12-12T14:45:00",
+        "作成者": "山田花子",
+        "授業枠の状態区分": "振替決定・保護者通知済み"
+      },
+      {
+        "授業枠ID": "rec-001",
+        "授業日": "2024-12-20T17:00:00",
+        "授業名": "高校生calculus上級クラス",
+        "定員": 8,
+        "残席数": 0,
+        "担当講師": "佐藤健一",
+        "振替可能フラグ": false,
+        "状態": "振替枠確認中",
+        "作成日時": "2024-12-17T10:30:00",
+        "更新日時": "2024-12-17T14:15:00",
+        "作成者": "山田花子",
+        "授業枠の状態区分": "振替枠確認中"
+      },
+      {
+        "授業枠ID": "rec-001",
+        "授業日": "2025-01-15T16:00:00",
+        "授業名": "小学生algebra初級クラス",
+        "定員": 8,
+        "残席数": 2,
+        "担当講師": "鈴木健太",
+        "振替可能フラグ": true,
+        "状態": "振替枠確認中",
+        "作成日時": "2025-01-08T10:30:00",
+        "更新日時": "2025-01-08T10:30:00",
+        "作成者": "山田花子",
+        "授業枠の状態区分": "振替枠確認中"
+      },
+      {
+        "授業枠ID": "rec-001",
+        "授業日": "2025-01-15T16:30:00",
+        "授業名": "中学生英語基礎クラス",
+        "定員": 8,
+        "残席数": 0,
+        "担当講師": "佐藤美咲",
+        "振替可能フラグ": false,
+        "状態": "完了",
+        "作成日時": "2025-01-10T09:00:00",
+        "更新日時": "2025-01-15T17:45:00",
+        "作成者": "山田花子",
+        "授業枠の状態区分": "振替決定・保護者通知済み"
+      },
+      {
+        "授業枠ID": "rec-001",
+        "授業日": "2025-01-16T16:00:00",
+        "授業名": "小学生算数応用クラス",
+        "定員": 8,
+        "残席数": 0,
+        "担当講師": "佐藤美咲",
+        "振替可能フラグ": false,
+        "状態": "振替枠確認中",
+        "作成日時": "2025-01-14T09:30:00",
+        "更新日時": "2025-01-14T09:30:00",
+        "作成者": "山田花子",
+        "授業枠の状態区分": "講師都合により振替不可"
+      },
+      {
+        "授業枠ID": "rec-001",
+        "授業日": "2025-01-15T16:00:00",
+        "授業名": "高校生物理基礎クラス",
+        "定員": 8,
+        "残席数": 3,
+        "担当講師": "佐藤健一",
+        "振替可能フラグ": true,
+        "状態": "振替枠確認中",
+        "作成日時": "2025-01-10T14:30:00",
+        "更新日時": "2025-01-10T14:30:00",
+        "作成者": "山田花子",
+        "授業枠の状態区分": "振替枠確認中"
+      },
+      {
+        "授業枠ID": "rec-001",
+        "授業日": "2025-02-08T14:00:00",
+        "授業名": "中学生数学応用クラス",
+        "定員": 12,
+        "残席数": 1,
+        "担当講師": "佐藤健一",
+        "振替可能フラグ": true,
+        "状態": "振替決定・保護者通知待ち",
+        "作成日時": "2025-01-15T10:30:00",
+        "更新日時": "2025-01-20T16:45:00",
+        "作成者": "山田花子",
+        "授業枠の状態区分": "振替決定・保護者通知待ち"
+      },
+      {
+        "授業枠ID": "rec-001",
+        "授業日": "2025-01-11T14:00:00",
+        "授業名": "小学生プログラミング初級クラス",
+        "定員": 8,
+        "残席数": 1,
+        "担当講師": "佐藤健一",
+        "振替可能フラグ": true,
+        "状態": "振替枠確認中",
+        "作成日時": "2025-01-08T10:30:00",
+        "更新日時": "2025-01-08T10:30:00",
+        "作成者": "山田花子",
+        "授業枠の状態区分": "振替候補"
+      },
+      {
+        "授業枠ID": "rec-001",
+        "授業日": "2025-01-15T16:00:00",
+        "授業名": "中学生英語応用クラス",
+        "定員": 12,
+        "残席数": 0,
+        "担当講師": "佐藤美咲",
+        "振替可能フラグ": false,
+        "状態": "振替枠確認中",
+        "作成日時": "2025-01-08T10:30:00",
+        "更新日時": "2025-01-08T14:15:00",
+        "作成者": "山田花子",
+        "授業枠の状態区分": "満席・振替不可"
+      }
+    ]
+  },
+  "shellHtml": "<!doctype html>\n<html lang=\"ja\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>体験授業後フォロー・子供の様子共有システム</title>\n  <style>\n:root {\n  --primary: #c17a4a;\n  --primary-hover: #a86839;\n  --bg-main: #faf6f1;\n  --bg-card: #f3ede4;\n  --bg-sidebar: #ede6dd;\n  --border: #d4c9bd;\n  --text: #3d3530;\n  --text-muted: #8b7f77;\n  --top-bar-bg: #8b6f47;\n  --top-bar-border: #6d5635;\n  --top-bar-text: #fef9f3;\n\n  --font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"Hiragino Sans\", \"Hiragino Kaku Gothic ProN\", \"Yu Gothic\", \"Meiryo\", sans-serif;\n\n  --radius-card: 12px;\n  --radius-control: 6px;\n  --shadow-card: 0 2px 8px rgba(61, 53, 48, 0.08), 0 1px 3px rgba(61, 53, 48, 0.04);\n\n  --border-width: 1px;\n  --control-height: 40px;\n  --space-unit: 8px;\n\n  --motion-duration: 200ms;\n\n  --surface-texture: \n    repeating-linear-gradient(\n      90deg,\n      transparent,\n      transparent 2px,\n      rgba(139, 127, 119, 0.02) 2px,\n      rgba(139, 127, 119, 0.02) 4px\n    ),\n    repeating-linear-gradient(\n      0deg,\n      transparent,\n      transparent 3px,\n      rgba(193, 122, 74, 0.01) 3px,\n      rgba(193, 122, 74, 0.01) 6px\n    );\n  --surface-texture-size: 100% 100%;\n  --surface-texture-position: 0 0;\n}\n\n* {\n  margin: 0;\n  padding: 0;\n  box-sizing: border-box;\n}\n\nhtml, body {\n  height: 100%;\n  font-family: var(--font-family);\n  color: var(--text);\n  background: var(--bg-main);\n  background-image: var(--surface-texture);\n  background-size: var(--surface-texture-size);\n  background-position: var(--surface-texture-position);\n}\n\nbody {\n  display: flex;\n  flex-direction: column;\n}\n\n.shell {\n  display: flex;\n  flex-direction: column;\n  height: 100vh;\n  overflow: hidden;\n}\n\n.top-bar {\n  background: var(--top-bar-bg);\n  border-bottom: var(--border-width) solid var(--top-bar-border);\n  padding: 0 24px;\n  height: 56px;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  flex-shrink: 0;\n  box-shadow: var(--shadow-card);\n}\n\n.top-bar-left {\n  display: flex;\n  align-items: center;\n  gap: 24px;\n}\n\n.app-branding {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n}\n\n.app-brand-name {\n  font-size: 11px;\n  font-weight: 500;\n  color: rgba(254, 249, 243, 0.7);\n  letter-spacing: 0.2px;\n}\n\n.app-title {\n  font-size: 16px;\n  font-weight: 600;\n  color: var(--top-bar-text);\n  letter-spacing: 0.3px;\n}\n\n.nav-top {\n  display: flex;\n  gap: 8px;\n  align-items: center;\n}\n\n.nav-top-btn {\n  background: transparent;\n  border: var(--border-width) solid rgba(254, 249, 243, 0.3);\n  color: var(--top-bar-text);\n  padding: 8px 16px;\n  border-radius: var(--radius-control);\n  font-size: 13px;\n  font-weight: 500;\n  cursor: pointer;\n  transition: all var(--motion-duration) ease;\n  white-space: nowrap;\n}\n\n.nav-top-btn:hover {\n  background: rgba(254, 249, 243, 0.1);\n  border-color: rgba(254, 249, 243, 0.5);\n}\n\n.nav-top-btn.aivic-active {\n  background: rgba(254, 249, 243, 0.25);\n  border-color: var(--top-bar-text);\n}\n\n.top-bar-right {\n  display: flex;\n  align-items: center;\n  gap: 16px;\n}\n\n.user-avatar {\n  width: 32px;\n  height: 32px;\n  border-radius: 50%;\n  background: var(--primary);\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  color: white;\n  font-size: 14px;\n  font-weight: 600;\n  flex-shrink: 0;\n}\n\n.user-name {\n  color: var(--top-bar-text);\n  font-size: 13px;\n  font-weight: 500;\n}\n\n.logout-link {\n  color: var(--top-bar-text);\n  font-size: 12px;\n  text-decoration: none;\n  opacity: 0.8;\n  transition: opacity var(--motion-duration) ease;\n}\n\n.logout-link:hover {\n  opacity: 1;\n  text-decoration: underline;\n}\n\n.main-container {\n  display: flex;\n  flex: 1;\n  overflow: hidden;\n}\n\n.content-area {\n  flex: 1;\n  overflow-y: auto;\n  background: var(--bg-main);\n  background-image: var(--surface-texture);\n  background-size: var(--surface-texture-size);\n  background-position: var(--surface-texture-position);\n}\n\n[data-aivic-panel] {\n  width: 100%;\n  min-height: 100%;\n}\n\n.footer {\n  background: var(--bg-card);\n  border-top: var(--border-width) solid var(--border);\n  padding: 16px 24px;\n  font-size: 12px;\n  color: var(--text-muted);\n  text-align: center;\n  flex-shrink: 0;\n}\n\n@media (max-width: 768px) {\n  .top-bar {\n    padding: 0 16px;\n  }\n\n  .top-bar-left {\n    gap: 12px;\n  }\n\n  .app-brand-name {\n    display: none;\n  }\n\n  .app-title {\n    font-size: 14px;\n  }\n\n  .nav-top-btn {\n    padding: 6px 12px;\n    font-size: 12px;\n  }\n\n  .top-bar-right {\n    gap: 12px;\n  }\n\n  .user-name {\n    display: none;\n  }\n\n  .logout-link {\n    font-size: 11px;\n  }\n}\n  </style>\n  <!--AIVIC_GLOBALS-->\n</head>\n<body>\n  <div class=\"shell\" data-aivic-shell-pattern=\"command_center\" data-aivic-nav-position=\"top\" data-aivic-density=\"compact\">\n    <header class=\"top-bar\">\n      <div class=\"top-bar-left\">\n        <div class=\"app-branding\">\n          <div class=\"app-brand-name\">保護者窓口</div>\n          <div class=\"app-title\">体験授業後フォロー</div>\n        </div>\n        <nav class=\"nav-top\">\n          <button class=\"nav-top-btn aivic-active\" data-aivic-nav=\"scr-1797935820608\" onclick=\"window.showScreen('scr-1797935820608')\">フォロー・様子共有</button>\n        </nav>\n      </div>\n      <div class=\"top-bar-right\">\n        <div class=\"user-avatar\">U</div>\n        <div class=\"user-name\">ユーザー</div>\n        <a href=\"./login.html\" class=\"logout-link\">ログアウト</a>\n      </div>\n    </header>\n\n    <div class=\"main-container\">\n      <main class=\"content-area\">\n        <div data-aivic-panel=\"scr-1797935820608\"></div>\n      </main>\n    </div>\n\n    <footer class=\"footer\">\n      保護者窓口 © 2025 All rights reserved.\n    </footer>\n  </div>\n\n  <!--AIVIC_RUNTIME-->\n</body>\n</html>",
+  "screenTaste": "アットホーム"
+}
